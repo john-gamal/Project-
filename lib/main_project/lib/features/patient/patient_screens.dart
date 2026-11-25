@@ -1,3 +1,4 @@
+import '../consultation_flow/bloc/consultation_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/ui.dart';
@@ -183,7 +184,7 @@ class _VisitsScreenState extends State<VisitsScreen> {
     final items=MedicalStore.instance.visits.where((v)=>v.isPast==past).toList();
     return Column(children:[Row(children:[Expanded(child:ChoiceChip(label:const Text('Upcoming'),selected:!past,onSelected:(_)=>setState(()=>past=false))),Expanded(child:ChoiceChip(label:const Text('Past'),selected:past,onSelected:(_)=>setState(()=>past=true)))]),
       SectionTitle(past?'Past visits':'Upcoming visits'),
-      for(final v in items) TileCard(title:v.doctor,subtitle:'${v.specialty} · ${v.date}',icon:Icons.person_outline,trailing:IconButton(tooltip:'Remove visit',icon:const Icon(Icons.delete_outline),onPressed:()=>MedicalStore.instance.removeVisit(v))),
+      for(final v in items) TileCard(title:v.doctor,subtitle:'${v.specialty} · ${v.date}',icon:Icons.person_outline,onTap:(){context.read<ConsultationCubit>().openVisit(v);go(context,'/consultation/visit-details');},trailing:IconButton(tooltip:'Remove visit',icon:const Icon(Icons.delete_outline),onPressed:()=>MedicalStore.instance.removeVisit(v))),
       if(items.isEmpty) TileCard(title:past?'No past visits':'No upcoming visits',subtitle:'Appointments saved on this device will appear here',icon:Icons.event_available),
       const SizedBox(height:14),if(!past)ActionPill('Find a doctor & book',icon:Icons.add,onTap:()=>go(context,'/patient/visits/book')),
       const SizedBox(height:10),ActionPill('Your medical documents',onTap:()=>go(context,'/documents'),secondary:true)]);
