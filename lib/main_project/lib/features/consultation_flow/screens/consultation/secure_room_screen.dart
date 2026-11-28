@@ -1,25 +1,31 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../bloc/secure_room_cubit.dart';
 import 'package:flutter/material.dart';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/app_routes.dart';
+import '../../bloc/consultation_cubit.dart';
+import '../../bloc/call_media_cubit.dart';
+import '../../widgets/local_camera_preview.dart';
 import '../../theme.dart';
 
 class SecureRoomScreen extends StatefulWidget {
   const SecureRoomScreen({super.key});
-
-  @override
-  State<SecureRoomScreen> createState() => _SecureRoomScreenState();
+  @override State<SecureRoomScreen> createState() => _SecureRoomScreenState();
 }
 
 class _SecureRoomScreenState extends State<SecureRoomScreen> {
-  // Real value = the system permission (read-only in the final app).
-  bool get _camera => context.read<SecureRoomCubit>().state.camera;
-  bool get _mic => context.read<SecureRoomCubit>().state.mic;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final video = context.read<ConsultationCubit>().state.type != 'audio';
+      context.read<CallMediaCubit>().prepare(video: video);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    context.watch<SecureRoomCubit>();
+    final booking = context.watch<ConsultationCubit>().state;
+    final media = context.watch<CallMediaCubit>().state;
     return Container(
       decoration: AppDecor.background,
       child: Scaffold(
@@ -28,98 +34,80 @@ class _SecureRoomScreenState extends State<SecureRoomScreen> {
           padding: AppDecor.pagePadding,
           children: [
             const SizedBox(height: 8),
-            const Center(
-              child: CircleAvatar(
-                radius: 40,
-                backgroundColor: AppColors.greenBg,
-                child: Icon(Icons.shield_outlined, size: 40, color: AppColors.green),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Text('Private room for this visit', textAlign: TextAlign.center, style: AppText.h1),
-            const SizedBox(height: 6),
-            const Text(
-              'Visit #HC-5521 · only verified participants can enter.',
-              textAlign: TextAlign.center,
-              style: AppText.caption,
-            ),
-            const SizedBox(height: 20),
-            Card(
-              child: Column(
-                children: [
-                  ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: AppColors.blueBg,
-                      child: Icon(Icons.person_outline, color: AppColors.blue),
-                    ),
-                    title: const Text('You'),
-                    subtitle: const Text('Identity verified'),
-                    trailing: Chip(
-                      label: Text('Verified', style: AppText.caption.copyWith(color: AppColors.greenText)),
-                      backgroundColor: AppColors.greenBg,
-                    ),
-                  ),
-                  const Divider(),
-                  ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: AppColors.lavenderBg,
-                      child: Icon(Icons.medical_services_outlined, color: AppColors.lavender),
-                    ),
-                    title: const Text('Dr. Cecily Welsh'),
-                    subtitle: const Text('License verified'),
-                    trailing: Chip(
-                      label: Text('Verified', style: AppText.caption.copyWith(color: AppColors.greenText)),
-                      backgroundColor: AppColors.greenBg,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            const Center(child: CircleAvatar(radius: 34,
+              backgroundColor: AppColors.greenBg,
+              child: Icon(Icons.shield_outlined, size: 36, color: AppColors.green))),
             const SizedBox(height: 12),
-            Card(
-              child: Column(
-                children: [
-                  SwitchListTile(
-                    secondary: const Icon(Icons.videocam_outlined),
-                    title: const Text('Camera access'),
-                    subtitle: const Text('Allow during visit'),
-                    value: _camera,
-                    onChanged: (v) => context.read<SecureRoomCubit>().setCamera(v),
-                  ),
-                  const Divider(),
-                  SwitchListTile(
-                    secondary: const Icon(Icons.mic_none),
-                    title: const Text('Microphone access'),
-                    subtitle: const Text('Allow during visit'),
-                    value: _mic,
-                    onChanged: (v) => context.read<SecureRoomCubit>().setMic(v),
-                  ),
-                ],
-              ),
-            ),
+            const Text('Check your device before joining',
+              textAlign: TextAlign.center, style: AppText.h1),
             const SizedBox(height: 8),
-            Center(
-              child: TextButton.icon(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Camera and microphone work')),
+            Text(booking.type == 'audio' ? 'Audio visit · Camera not needed' :
+              'Video visit · You control your camera and microphone',
+              textAlign: TextAlign.center, style: AppText.caption),
+            const SizedBox(height: 14),
+            Card(child: Column(children: [
+              const ListTile(leading: Icon(Icons.person_outline),
+                title: Text('You'), subtitle: Text('Signed-in patient')),
+              const Divider(),
+              ListTile(leading: const Icon(Icons.medical_services_outlined),
+                title: Text(booking.doctor), subtitle: Text(booking.specialty)),
+            ])),
+            const SizedBox(height: 12),
+            if (media.isVideo) ...[
+              const LocalCameraPreview(height: 170),
+              const SizedBox(height: 12),
+            ],
+            Card(child: Column(children: [
+              if (media.isVideo) ...[
+                SwitchListTile(
+                  secondary: const Icon(Icons.videocam_outlined),
+                  title: const Text('Camera'),
+                  subtitle: const Text('Your video is off when disabled'),
+                  value: media.cameraOn,
+                  onChanged: (v) => context.read<CallMediaCubit>().setCamera(v),
                 ),
-                icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Test camera and mic'),
+                const Divider(),
+              ],
+              SwitchListTile(
+                secondary: const Icon(Icons.mic_none),
+                title: const Text('Microphone'),
+                subtitle: const Text('Muted when disabled'),
+                value: media.microphoneOn,
+                onChanged: (v) => context.read<CallMediaCubit>().setMicrophone(v),
               ),
+            ])),
+            if (media.error != null) Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text(media.error!, style: const TextStyle(color: Colors.red))),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: media.loading ? null : () async {
+                final result = await context.read<CallMediaCubit>().testDevices();
+                if (!context.mounted) return;
+                showDialog<void>(context: context, builder: (d) => AlertDialog(
+                  title: const Text('Device test result'),
+                  content: Text(result),
+                  actions: [TextButton(onPressed: () => Navigator.pop(d),
+                    child: const Text('OK'))],
+                ));
+              },
+              icon: const Icon(Icons.fact_check_outlined),
+              label: Text(media.loading ? 'Checking devices…' :
+                media.isVideo ? 'Test mic and camera' : 'Test microphone'),
             ),
           ],
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: AppDecor.bottomPadding,
-            child: ElevatedButton.icon(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.waitingRoom),
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.arrow_forward),
-              label: const Text('Enter room'),
-            ),
+        bottomNavigationBar: SafeArea(child: Padding(
+          padding: AppDecor.bottomPadding,
+          child: ElevatedButton.icon(
+            onPressed: media.ready && !media.loading
+              ? () => Navigator.pushNamed(context, AppRoutes.waitingRoom)
+              : null,
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.arrow_forward),
+            label: const Text('Enter waiting room'),
           ),
-        ),
+        )),
       ),
     );
   }

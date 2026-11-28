@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/app_routes.dart';
 import '../theme.dart';
 
-/// Review-only launcher: jump to any screen. Not part of the real app.
+
 class FlowIndexScreen extends StatelessWidget {
   const FlowIndexScreen({super.key});
 

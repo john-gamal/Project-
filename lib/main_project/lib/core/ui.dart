@@ -41,7 +41,7 @@ class AppShell extends StatelessWidget {
       child: SafeArea(child: scroll
         ? SingleChildScrollView(padding: const EdgeInsets.fromLTRB(18, 12, 18, 28), child: child)
         : child),
-    ), bottomNavigationBar: bottom);
+    ), bottomNavigationBar: null);
 }
 
 class TileCard extends StatelessWidget {
@@ -123,24 +123,10 @@ class StatusTag extends StatelessWidget {
     child: Text(label, style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700)));
 }
 
+
+
 class PatientTabs extends StatelessWidget {
   const PatientTabs({super.key, required this.selected});
   final int selected;
-  @override Widget build(BuildContext context) {
-    const tabs = <(IconData, String, String)>[
-      (Icons.home_rounded,'Home','/patient/home'),
-      (Icons.folder_outlined,'Records','/patient/records'),
-      (Icons.calendar_month_outlined,'Visits','/patient/visits'),
-      (Icons.notifications_none,'Alerts','/patient/notifications'),
-      (Icons.person_outline,'Profile','/patient/profile'),
-    ];
-    return SafeArea(top: false, child: Container(color: Colors.white,
-      child: Row(children: [for (var i = 0; i < tabs.length; i++)
-        Expanded(child: InkWell(onTap: () { if (selected != i) go(context, tabs[i].$3, replace: true); },
-          child: Padding(padding: const EdgeInsets.symmetric(vertical: 11),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(tabs[i].$1, color: i == selected ? blue : muted, size: 22),
-              const SizedBox(height: 3), Text(tabs[i].$2,
-                style: TextStyle(fontSize: 10, color: i == selected ? blue : muted))]))))])));
-  }
+  @override Widget build(BuildContext context) => const SizedBox.shrink();
 }

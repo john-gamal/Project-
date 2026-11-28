@@ -1,10 +1,10 @@
+import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'sign_in_screen.dart';
 import 'doctor_sign_in_screen.dart';
-import '../../data/auth_cubit.dart';
+import '../data/auth_cubit.dart';
 
-// شاشة قفل: من غير زرار رجوع
 class QuickUnlockScreen extends StatefulWidget {
   const QuickUnlockScreen({super.key});
 
@@ -13,18 +13,40 @@ class QuickUnlockScreen extends StatefulWidget {
 }
 
 class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
-  bool useFace = true; // Face ID / Fingerprint
-  bool failed = false; // حالة الفشل (Try again)
+  final _ui = ScreenStateCubit(
+      {'useFace': true, 'failed': false, 'errorMessage': null});
+  bool get useFace => _ui.read<bool>('useFace');
+  bool get failed => _ui.read<bool>('failed');
+  String? get errorMessage => _ui.read<String?>('errorMessage');
+  @override
+  void dispose() {
+    _ui.close();
+    super.dispose();
+  }
 
   Future<void> authenticate() async {
-    final success=await context.read<AuthCubit>().authenticateBiometric();
-    if(!mounted)return;
-    setState(()=>failed=!success);
-    if(success)Navigator.of(context).pushNamedAndRemoveUntil(context.read<AuthCubit>().role=='doctor'?'/doctor/home':'/patient/home',(_)=>false);
+    final success = await context.read<AuthCubit>().authenticateBiometric();
+    if (!mounted) return;
+    _ui.change({
+      'failed': !success,
+      'errorMessage': success ? null : context.read<AuthCubit>().biometricError
+    });
+    if (success)
+      Navigator.of(context).pushNamedAndRemoveUntil(
+          context.read<AuthCubit>().role == 'doctor'
+              ? '/doctor/home'
+              : '/patient/home',
+          (_) => false);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<ScreenStateCubit, ScreenUiState>(
+        bloc: _ui,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     const grey = Color(0xFF8A8A99);
 
     return Scaffold(
@@ -49,7 +71,6 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                   'Quick unlock',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
                 ),
-
                 Expanded(
                   child: Center(
                     child: SingleChildScrollView(
@@ -66,7 +87,9 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
-                                useFace ? Icons.face_unlock_outlined : Icons.fingerprint,
+                                useFace
+                                    ? Icons.face_unlock_outlined
+                                    : Icons.fingerprint,
                                 size: 48,
                                 color: const Color(0xFF2563EB),
                               ),
@@ -74,7 +97,9 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                           ),
                           const SizedBox(height: 20),
                           Text(
-                            useFace ? 'Unlock with Face ID' : 'Unlock with Fingerprint',
+                            useFace
+                                ? 'Unlock with Face ID'
+                                : 'Unlock with Fingerprint',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                               fontSize: 24,
@@ -88,21 +113,22 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                                 ? 'Use your face or fingerprint to open MediCore. Your credentials stay encrypted on this device.'
                                 : 'Use your fingerprint to open MediCore. Your credentials stay encrypted on this device.',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 11, color: Color(0xFF55556A), height: 1.5),
+                            style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF55556A),
+                                height: 1.5),
                           ),
-
-                          // Failure message
                           if (failed) ...[
                             const SizedBox(height: 10),
-                            const Text(
-                              "We couldn't verify it's you. Please try again.",
+                            Text(
+                              errorMessage ??
+                                  "We couldn't verify it's you. Please try again.",
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 11, color: Color(0xFFD62839)),
+                              style: TextStyle(
+                                  fontSize: 11, color: Color(0xFFD62839)),
                             ),
                           ],
                           const SizedBox(height: 16),
-
-                          // Face ID / Fingerprint toggle
                           Container(
                             height: 46,
                             padding: const EdgeInsets.all(4),
@@ -114,14 +140,14 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                               children: [
                                 Expanded(
                                   child: GestureDetector(
-                                    onTap: () => setState(() {
-                                      useFace = true;
-                                      failed = false;
-                                    }),
+                                    onTap: () => _ui.change(
+                                        {'useFace': true, 'failed': false}),
                                     child: Container(
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: useFace ? const Color(0xFF07070F) : Colors.transparent,
+                                        color: useFace
+                                            ? const Color(0xFF07070F)
+                                            : Colors.transparent,
                                         borderRadius: BorderRadius.circular(30),
                                       ),
                                       child: Text(
@@ -137,14 +163,14 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                                 ),
                                 Expanded(
                                   child: GestureDetector(
-                                    onTap: () => setState(() {
-                                      useFace = false;
-                                      failed = false;
-                                    }),
+                                    onTap: () => _ui.change(
+                                        {'useFace': false, 'failed': false}),
                                     child: Container(
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: !useFace ? const Color(0xFF07070F) : Colors.transparent,
+                                        color: !useFace
+                                            ? const Color(0xFF07070F)
+                                            : Colors.transparent,
                                         borderRadius: BorderRadius.circular(30),
                                       ),
                                       child: Text(
@@ -162,8 +188,6 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                             ),
                           ),
                           const SizedBox(height: 10),
-
-                          // Use Face ID / Try again button
                           InkWell(
                             onTap: authenticate,
                             borderRadius: BorderRadius.circular(30),
@@ -178,14 +202,20 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                                 children: [
                                   if (!failed) ...[
                                     Icon(
-                                      useFace ? Icons.face_unlock_outlined : Icons.fingerprint,
+                                      useFace
+                                          ? Icons.face_unlock_outlined
+                                          : Icons.fingerprint,
                                       size: 18,
                                       color: Colors.white,
                                     ),
                                     const SizedBox(width: 8),
                                   ],
                                   Text(
-                                    failed ? 'Try again' : (useFace ? 'Use Face ID' : 'Use Fingerprint'),
+                                    failed
+                                        ? 'Try again'
+                                        : (useFace
+                                            ? 'Use Face ID'
+                                            : 'Use Fingerprint'),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.w600,
@@ -197,13 +227,16 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                             ),
                           ),
                           const SizedBox(height: 14),
-
-                          // Use password instead
                           Center(
                             child: GestureDetector(
                               onTap: () => Navigator.pushReplacement(
                                 context,
-                                MaterialPageRoute(builder: (_) => context.read<AuthCubit>().role=='doctor'?const DoctorSignInScreen():const SignInScreen()),
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        context.read<AuthCubit>().role ==
+                                                'doctor'
+                                            ? const DoctorSignInScreen()
+                                            : const SignInScreen()),
                               ),
                               child: const Text(
                                 'Use password instead',
@@ -220,8 +253,6 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                     ),
                   ),
                 ),
-
-                // Secure note
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

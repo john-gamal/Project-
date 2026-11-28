@@ -4,8 +4,8 @@ import '../../../../core/app_routes.dart';
 import '../../theme.dart';
 
 class ConnectionLostScreen extends StatelessWidget {
-  /// `failed: false` = reconnecting (attempt 2 of 5).
-  /// `failed: true`  = after 5 failed attempts (Try again / Reschedule / Contact support).
+
+
   const ConnectionLostScreen({super.key, this.failed = false});
 
   final bool failed;

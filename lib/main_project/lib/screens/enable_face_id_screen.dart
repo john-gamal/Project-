@@ -1,9 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import '../../features/patient/patient_screens.dart';
-import '../../data/auth_cubit.dart';
+import '../features/patient/patient_screens.dart';
+import '../data/auth_cubit.dart';
 
-// بتظهر بعد أول تسجيل دخول
 class EnableFaceIdScreen extends StatelessWidget {
   const EnableFaceIdScreen({super.key});
 
@@ -57,16 +56,31 @@ class EnableFaceIdScreen extends StatelessWidget {
                         const Text(
                           'Sign in faster next time. Your credentials stay encrypted on this device. You can change this later in Security.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 11, color: Color(0xFF8A8A99), height: 1.5),
+                          style: TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF8A8A99),
+                              height: 1.5),
                         ),
                       ],
                     ),
                   ),
                 ),
-
-                // Enable Face ID
                 InkWell(
-                  onTap: () async {final ok=await context.read<AuthCubit>().enableBiometrics();if(context.mounted){ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(ok?'Biometric unlock enabled':'Biometrics unavailable or cancelled')));Navigator.of(context).pushNamedAndRemoveUntil(context.read<AuthCubit>().role=='doctor'?'/doctor/home':'/patient/home',(_)=>false);}},
+                  onTap: () async {
+                    final ok =
+                        await context.read<AuthCubit>().enableBiometrics();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          content: Text(ok
+                              ? 'Biometric unlock enabled'
+                              : context.read<AuthCubit>().biometricError)));
+                      Navigator.of(context).pushNamedAndRemoveUntil(
+                          context.read<AuthCubit>().role == 'doctor'
+                              ? '/doctor/home'
+                              : '/patient/home',
+                          (_) => false);
+                    }
+                  },
                   borderRadius: BorderRadius.circular(30),
                   child: Container(
                     height: 48,
@@ -86,11 +100,13 @@ class EnableFaceIdScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-
-                // Not now
                 InkWell(
                   onTap: () {
-                    Navigator.of(context).pushNamedAndRemoveUntil(context.read<AuthCubit>().role=='doctor'?'/doctor/home':'/patient/home',(_)=>false);
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                        context.read<AuthCubit>().role == 'doctor'
+                            ? '/doctor/home'
+                            : '/patient/home',
+                        (_) => false);
                   },
                   borderRadius: BorderRadius.circular(30),
                   child: Container(

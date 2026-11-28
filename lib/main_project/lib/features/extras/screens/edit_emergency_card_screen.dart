@@ -1,8 +1,11 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/screen_state_cubit.dart';
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/call_helper.dart';
 import '../core/emergency_card_store.dart';
 import '../widgets/widgets.dart';
+import '../../../data/medical_store.dart';
 
 class EditEmergencyCardScreen extends StatefulWidget {
   const EditEmergencyCardScreen({super.key});
@@ -16,39 +19,58 @@ class _EditEmergencyCardScreenState extends State<EditEmergencyCardScreen> {
   static const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'];
 
   final _store = EmergencyCardStore.instance;
-  late String _bloodType = _store.bloodType;
-  late bool _showOnLockScreen = _store.showOnLockScreen;
-  late final List<EmergencyContact> _contacts = List.of(_store.contacts);
+  late final _ui = ScreenStateCubit({
+    'bloodType': _store.bloodType,
+    'showOnLockScreen': _store.showOnLockScreen,
+    'contacts': List<EmergencyContact>.of(_store.contacts)
+  });
+  String get _bloodType => _ui.read<String>('bloodType');
+  bool get _showOnLockScreen => _ui.read<bool>('showOnLockScreen');
+  List<EmergencyContact> get _contacts =>
+      _ui.read<List<EmergencyContact>>('contacts');
+  @override
+  void dispose() {
+    _ui.close();
+    super.dispose();
+  }
 
   Future<void> _openContactDialog({int? index}) async {
     final result = await showContactDialog(context,
         existing: index == null ? null : _contacts[index]);
     if (!mounted) return;
     if (result is EmergencyContact) {
-      setState(() {
-        if (index == null) {
-          _contacts.add(result);
-        } else {
-          _contacts[index] = result;
-        }
-      });
+      final updated = List<EmergencyContact>.of(_contacts);
+      if (index == null) {
+        updated.add(result);
+      } else {
+        updated[index] = result;
+      }
+      _ui.set('contacts', updated);
     } else if (result == 'remove' && index != null) {
-      setState(() => _contacts.removeAt(index));
+      final updated = List<EmergencyContact>.of(_contacts)..removeAt(index);
+      _ui.set('contacts', updated);
     }
   }
 
-  void _save() {
-    _store.save(
+  Future<void> _save() async {
+    await _store.save(
       bloodType: _bloodType,
       showOnLockScreen: _showOnLockScreen,
       contacts: _contacts,
     );
+    if (!mounted) return;
     showInfo(context, 'Emergency card saved');
     Navigator.maybePop(context);
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<ScreenStateCubit, ScreenUiState>(
+        bloc: _ui,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     return GradientScaffold(
       title: 'Edit emergency card',
       body: ListView(
@@ -63,7 +85,7 @@ class _EditEmergencyCardScreenState extends State<EditEmergencyCardScreen> {
             children: bloodTypes
                 .map((b) => TapChip(b,
                     selected: _bloodType == b,
-                    onTap: () => setState(() => _bloodType = b)))
+                    onTap: () => _ui.set('bloodType', b)))
                 .toList(),
           ),
           const SizedBox(height: 16),
@@ -79,19 +101,21 @@ class _EditEmergencyCardScreenState extends State<EditEmergencyCardScreen> {
                       style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 ]),
                 const SizedBox(height: 10),
-                const Wrap(spacing: 8, runSpacing: 8, children: [
-                  Tag('Peanuts', bg: AppColors.redSoft, fg: AppColors.redDark),
-                  Tag('Penicillin',
-                      bg: AppColors.redSoft, fg: AppColors.redDark),
-                  Tag('Type 2 diabetes',
-                      bg: AppColors.blueSoft, fg: AppColors.blueText),
-                  Tag('Metformin',
-                      bg: AppColors.purpleSoft, fg: AppColors.purple),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final allergy in MedicalStore.instance.allergies)
+                    Tag(allergy.name,
+                        bg: AppColors.redSoft, fg: AppColors.redDark),
+                  for (final condition in MedicalStore.instance.conditions)
+                    Tag(condition,
+                        bg: AppColors.blueSoft, fg: AppColors.blueText),
+                  for (final medication in MedicalStore.instance.medications)
+                    Tag(medication,
+                        bg: AppColors.purpleSoft, fg: AppColors.purple),
                 ]),
                 const SizedBox(height: 8),
                 TextButton(
-                  onPressed: () => showInfo(
-                      context, 'My record screen is not connected yet (demo)'),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, '/patient/records'),
                   style: TextButton.styleFrom(
                       minimumSize: const Size(44, 44),
                       padding: EdgeInsets.zero),
@@ -130,21 +154,20 @@ class _EditEmergencyCardScreenState extends State<EditEmergencyCardScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Show on lock screen',
+                      Text('Show in lock screen preview',
                           style: TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w700)),
                       SizedBox(height: 2),
                       Text(
-                        'Visible without unlocking: blood type, severe allergies, emergency contact',
-                        style:
-                            TextStyle(fontSize: 12, color: AppColors.muted),
+                        'In-app preview only. Does not modify Android/iOS lock screen.',
+                        style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                     ],
                   ),
                 ),
                 Switch(
                   value: _showOnLockScreen,
-                  onChanged: (v) => setState(() => _showOnLockScreen = v),
+                  onChanged: (v) => _ui.set('showOnLockScreen', v),
                 ),
               ],
             ),

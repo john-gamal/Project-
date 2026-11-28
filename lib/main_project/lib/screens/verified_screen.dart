@@ -7,16 +7,16 @@ class VerifiedScreen extends StatelessWidget {
 
   const VerifiedScreen({
     super.key,
-    this.name = 'Dr. Sara Hassan', // TODO: خديهم من الـ API
+    this.name = 'Dr. Sara Hassan',
     this.specialty = 'Endocrinologist',
     this.license = 'EG-482910',
   });
 
   @override
   Widget build(BuildContext context) {
-    // الحروف الأولى من الاسم (من غير Dr.)
     final words = name.replaceFirst('Dr.', '').trim().split(' ');
-    final initials = words.take(2).map((w) => w.isEmpty ? '' : w[0].toUpperCase()).join();
+    final initials =
+        words.take(2).map((w) => w.isEmpty ? '' : w[0].toUpperCase()).join();
 
     return Scaffold(
       body: Container(
@@ -41,7 +41,6 @@ class VerifiedScreen extends StatelessWidget {
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
                 ),
                 const SizedBox(height: 16),
-
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
@@ -76,11 +75,12 @@ class VerifiedScreen extends StatelessWidget {
                         const Text(
                           'Your doctor account is now active. Patients can find and book you.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 10.5, color: Color(0xFF8A8A99), height: 1.5),
+                          style: TextStyle(
+                              fontSize: 10.5,
+                              color: Color(0xFF8A8A99),
+                              height: 1.5),
                         ),
                         const SizedBox(height: 16),
-
-                        // Doctor card
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
@@ -112,16 +112,21 @@ class VerifiedScreen extends StatelessWidget {
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           name,
-                                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
+                                          style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w800),
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           '$specialty · License $license',
-                                          style: const TextStyle(fontSize: 9, color: Color(0xFF8A8A99)),
+                                          style: const TextStyle(
+                                              fontSize: 9,
+                                              color: Color(0xFF8A8A99)),
                                         ),
                                       ],
                                     ),
@@ -132,7 +137,8 @@ class VerifiedScreen extends StatelessWidget {
                               Row(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFD9F2E6),
                                       borderRadius: BorderRadius.circular(8),
@@ -148,7 +154,8 @@ class VerifiedScreen extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 6),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFDDE8FF),
                                       borderRadius: BorderRadius.circular(8),
@@ -172,12 +179,8 @@ class VerifiedScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-
-                // Go to dashboard (الطريق الوحيد)
                 InkWell(
-                  onTap: () {
-                    // TODO: روحي للـ Doctor Dashboard
-                  },
+                  onTap: () {},
                   borderRadius: BorderRadius.circular(30),
                   child: Container(
                     height: 48,
@@ -205,7 +208,8 @@ class VerifiedScreen extends StatelessWidget {
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.arrow_forward, size: 15, color: Color(0xFF0B0B14)),
+                          child: const Icon(Icons.arrow_forward,
+                              size: 15, color: Color(0xFF0B0B14)),
                         ),
                       ],
                     ),

@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../core/screen_state_cubit.dart';
 import 'package:flutter/material.dart';
 import 'password_updated_screen.dart';
 
@@ -11,6 +13,7 @@ class SetNewPasswordScreen extends StatefulWidget {
 class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   final newController = TextEditingController();
   final confirmController = TextEditingController();
+  final _ui = ScreenStateCubit();
 
   bool get hasLength => newController.text.length >= 8;
   bool get hasNumber => RegExp(r'\d').hasMatch(newController.text);
@@ -24,11 +27,11 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   void dispose() {
     newController.dispose();
     confirmController.dispose();
+    _ui.close();
     super.dispose();
   }
 
   void updatePassword() {
-    // TODO: ابعتي الباسورد الجديد بالـ API (مع الـ token اللي جاي من لينك الإيميل)
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const PasswordUpdatedScreen()),
@@ -36,7 +39,13 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<ScreenStateCubit, ScreenUiState>(
+        bloc: _ui,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     const green = Color(0xFF16A34A);
     const grey = Color(0xFF8A8A99);
 
@@ -59,8 +68,6 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-
-                // Top bar
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -82,12 +89,12 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                     ),
                     const Text(
                       'New password',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                      style:
+                          TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
@@ -108,35 +115,36 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                           style: TextStyle(fontSize: 11, color: grey),
                         ),
                         const SizedBox(height: 18),
-
-                        // New password
-                        const Text('New password', style: TextStyle(fontSize: 10, color: grey)),
+                        const Text('New password',
+                            style: TextStyle(fontSize: 10, color: grey)),
                         const SizedBox(height: 6),
                         Container(
                           height: 44,
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF7FA0F0), width: 1.2),
+                            border: Border.all(
+                                color: const Color(0xFF7FA0F0), width: 1.2),
                           ),
                           child: TextField(
                             controller: newController,
                             obscureText: true,
-                            onChanged: (_) => setState(() {}),
+                            onChanged: (_) => _ui.refresh(),
                             style: const TextStyle(fontSize: 12),
                             decoration: const InputDecoration(
                               border: InputBorder.none,
                               hintText: '••••••••••',
                               hintStyle: TextStyle(fontSize: 12, color: grey),
-                              prefixIcon: Icon(Icons.lock_outline, size: 16, color: Color(0xFF55556A)),
-                              contentPadding: EdgeInsets.symmetric(vertical: 13),
+                              prefixIcon: Icon(Icons.lock_outline,
+                                  size: 16, color: Color(0xFF55556A)),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 13),
                             ),
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // Confirm password
-                        const Text('Confirm password', style: TextStyle(fontSize: 10, color: grey)),
+                        const Text('Confirm password',
+                            style: TextStyle(fontSize: 10, color: grey)),
                         const SizedBox(height: 6),
                         Container(
                           height: 44,
@@ -147,14 +155,16 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                           child: TextField(
                             controller: confirmController,
                             obscureText: true,
-                            onChanged: (_) => setState(() {}),
+                            onChanged: (_) => _ui.refresh(),
                             style: const TextStyle(fontSize: 12),
                             decoration: const InputDecoration(
                               border: InputBorder.none,
                               hintText: 'Repeat password',
                               hintStyle: TextStyle(fontSize: 12, color: grey),
-                              prefixIcon: Icon(Icons.lock_outline, size: 16, color: Color(0xFF55556A)),
-                              contentPadding: EdgeInsets.symmetric(vertical: 13),
+                              prefixIcon: Icon(Icons.lock_outline,
+                                  size: 16, color: Color(0xFF55556A)),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 13),
                             ),
                           ),
                         ),
@@ -162,12 +172,11 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                           const SizedBox(height: 6),
                           const Text(
                             'Passwords do not match.',
-                            style: TextStyle(fontSize: 10, color: Color(0xFFD62839)),
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFFD62839)),
                           ),
                         ],
                         const SizedBox(height: 14),
-
-                        // Rules checklist
                         Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(14),
@@ -180,26 +189,38 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                             children: [
                               Row(children: [
                                 Text(hasLength ? '✓' : '○',
-                                    style: TextStyle(fontSize: 10, color: hasLength ? green : grey)),
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: hasLength ? green : grey)),
                                 const SizedBox(width: 8),
                                 const Text('At least 8 characters',
-                                    style: TextStyle(fontSize: 11, color: Color(0xFF33334A))),
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF33334A))),
                               ]),
                               const SizedBox(height: 8),
                               Row(children: [
                                 Text(hasNumber ? '✓' : '○',
-                                    style: TextStyle(fontSize: 10, color: hasNumber ? green : grey)),
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: hasNumber ? green : grey)),
                                 const SizedBox(width: 8),
                                 const Text('One number',
-                                    style: TextStyle(fontSize: 11, color: Color(0xFF33334A))),
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF33334A))),
                               ]),
                               const SizedBox(height: 8),
                               Row(children: [
                                 Text(hasUpper ? '✓' : '○',
-                                    style: TextStyle(fontSize: 10, color: hasUpper ? green : grey)),
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: hasUpper ? green : grey)),
                                 const SizedBox(width: 8),
                                 const Text('One uppercase letter',
-                                    style: TextStyle(fontSize: 11, color: Color(0xFF33334A))),
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        color: Color(0xFF33334A))),
                               ]),
                             ],
                           ),
@@ -209,8 +230,6 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                     ),
                   ),
                 ),
-
-                // Update password button
                 Opacity(
                   opacity: canSubmit ? 1 : 0.4,
                   child: InkWell(
@@ -242,7 +261,8 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(Icons.arrow_forward, size: 15, color: Color(0xFF0B0B14)),
+                            child: const Icon(Icons.arrow_forward,
+                                size: 15, color: Color(0xFF0B0B14)),
                           ),
                         ],
                       ),

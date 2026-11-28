@@ -1,4 +1,5 @@
-import 'dart:async';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../core/countdown_cubit.dart';
 import 'package:flutter/material.dart';
 
 class CheckEmailScreen extends StatefulWidget {
@@ -10,41 +11,24 @@ class CheckEmailScreen extends StatefulWidget {
 }
 
 class _CheckEmailScreenState extends State<CheckEmailScreen> {
-  int secondsLeft = 30;
-  Timer? timer;
-
-  @override
-  void initState() {
-    super.initState();
-    startTimer();
-  }
+  final _ui = CountdownCubit();
+  int get secondsLeft => _ui.state;
 
   @override
   void dispose() {
-    timer?.cancel();
+    _ui.close();
     super.dispose();
   }
 
-  void startTimer() {
-    timer?.cancel();
-    secondsLeft = 30;
-    timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) {
-        t.cancel();
-        return;
-      }
-      setState(() => secondsLeft--);
-      if (secondsLeft <= 0) t.cancel();
-    });
-  }
-
-  void resend() {
-    // TODO: ابعتي الـ reset link تاني بالـ API
-    setState(startTimer);
-  }
+  void resend() => _ui.restart();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BlocBuilder<CountdownCubit, int>(
+        bloc: _ui,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     final counting = secondsLeft > 0;
     final time = '0:${secondsLeft.toString().padLeft(2, '0')}';
 
@@ -66,8 +50,6 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
             child: Column(
               children: [
                 const SizedBox(height: 10),
-
-                // Top bar
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -89,11 +71,11 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                     ),
                     const Text(
                       'Reset link sent',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                      style:
+                          TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
                     ),
                   ],
                 ),
-
                 Expanded(
                   child: Center(
                     child: SingleChildScrollView(
@@ -101,7 +83,6 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Mail icon
                           Center(
                             child: Container(
                               width: 78,
@@ -131,19 +112,19 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                           Text(
                             'We sent a password reset link to ${widget.email}.\nIt expires in 30 minutes.',
                             textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 11, color: Color(0xFF8A8A99), height: 1.4),
+                            style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF8A8A99),
+                                height: 1.4),
                           ),
                           const SizedBox(height: 14),
-
-                          // Open email app
                           InkWell(
-                            onTap: () {
-                              // TODO: افتحي تطبيق الإيميل (محتاجة package زي url_launcher)
-                            },
+                            onTap: () {},
                             borderRadius: BorderRadius.circular(30),
                             child: Container(
                               height: 48,
-                              padding: const EdgeInsets.only(left: 22, right: 8),
+                              padding:
+                                  const EdgeInsets.only(left: 22, right: 8),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF07070F),
                                 borderRadius: BorderRadius.circular(30),
@@ -178,8 +159,6 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                             ),
                           ),
                           const SizedBox(height: 10),
-
-                          // Resend link (with countdown)
                           InkWell(
                             onTap: counting ? null : resend,
                             borderRadius: BorderRadius.circular(30),
@@ -195,18 +174,19 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 12,
-                                  color: counting ? const Color(0xFF8A8A99) : const Color(0xFF0B0B14),
+                                  color: counting
+                                      ? const Color(0xFF8A8A99)
+                                      : const Color(0xFF0B0B14),
                                 ),
                               ),
                             ),
                           ),
                           const SizedBox(height: 14),
-
-                          // Spam hint + Change email
                           const Text(
                             "Can't find it? Check your Spam folder.",
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99)),
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFF8A8A99)),
                           ),
                           const SizedBox(height: 6),
                           Center(

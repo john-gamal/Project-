@@ -30,7 +30,7 @@ class PatientFileScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            // Allergies first, as required by the UX fix.
+
             Card(
               color: AppColors.redBg,
               child: const Padding(

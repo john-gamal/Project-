@@ -39,8 +39,8 @@ class AssistantBubble extends StatelessWidget {
           margin: const EdgeInsets.only(right: 8, top: 4),
           decoration: const BoxDecoration(
               color: AppColors.purpleSoft, shape: BoxShape.circle),
-          child: const Icon(Icons.auto_awesome,
-              size: 14, color: AppColors.purple),
+          child:
+              const Icon(Icons.auto_awesome, size: 14, color: AppColors.purple),
         ),
         Flexible(
           child: Container(
@@ -109,7 +109,6 @@ class ChatInputBar extends StatelessWidget {
   }
 }
 
-/// Three-dot menu with "Clear chat".
 class AssistantMenu extends StatelessWidget {
   final VoidCallback onClear;
   const AssistantMenu({super.key, required this.onClear});
@@ -126,8 +125,8 @@ class AssistantMenu extends StatelessWidget {
               child: const Text('Cancel')),
           TextButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Clear',
-                  style: TextStyle(color: AppColors.red))),
+              child:
+                  const Text('Clear', style: TextStyle(color: AppColors.red))),
         ],
       ),
     );

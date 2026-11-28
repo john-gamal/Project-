@@ -6,8 +6,8 @@ import '../../../../core/app_routes.dart';
 import '../../theme.dart';
 
 class VisitDetailsScreen extends StatelessWidget {
-  /// Join becomes active 10 minutes before the visit.
-  /// Use `VisitDetailsScreen(canJoin: false)` to see the disabled state.
+
+
   const VisitDetailsScreen({super.key, this.canJoin = true});
 
   final bool canJoin;

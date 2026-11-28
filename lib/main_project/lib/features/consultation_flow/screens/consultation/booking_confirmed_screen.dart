@@ -65,7 +65,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                   label: const Text('View visit'),
                 ),
                 const SizedBox(height: 10),
-                // TODO: link to the Documents "Share with doctor" screen
+
                 OutlinedButton(
                   onPressed: () => Navigator.pushNamed(context, '/documents'),
                   child: const Text('Share documents with doctor'),

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Every color comes from ui-color-palette.xlsx.
+
 class AppColors {
   AppColors._();
 
-  // Background gradient
+
   static const bgTop = Color(0xFFF6F7FC);
   static const bgMid = Color(0xFFE8ECF8);
   static const bgBottom = Color(0xFFDDD2F4);
 
-  // Primary
+
   static const white = Color(0xFFFFFFFF);
   static const black = Color(0xFF0B0B0F);
   static const textPrimary = Color(0xFF14141A);
@@ -17,37 +17,37 @@ class AppColors {
   static const placeholder = Color(0xFFA3A8B8);
   static const soft = Color(0xFFEEF1FA);
 
-  // Lavender (general info)
+
   static const lavenderBg = Color(0xFFE4DAF8);
   static const lavender = Color(0xFF8B6FE8);
 
-  // Blue
+
   static const blueBg = Color(0xFFDCE8FE);
   static const blue = Color(0xFF4C8DF6);
 
-  // Green (verified / normal)
+
   static const greenBg = Color(0xFFDDF5EA);
   static const green = Color(0xFF2FB67C);
   static const greenText = Color(0xFF1E8E5E);
 
-  // Yellow (pending / warning)
+
   static const yellowBg = Color(0xFFFFF1D6);
   static const yellow = Color(0xFFF5A524);
   static const yellowText = Color(0xFFB77700);
 
-  // Red (allergy / danger)
+
   static const redBg = Color(0xFFFDE3E5);
   static const red = Color(0xFFEF5560);
   static const redText = Color(0xFFB52E3A);
 
-  // Extra
+
   static const navy = Color(0xFF1F2C5C);
   static const avatarBg = Color(0xFFC9D7F8);
   static const dark = Color(0xFF1B2133);
   static const line = Color(0xFFE4E7F0);
   static const toggleOff = Color(0xFFD5D9E6);
 
-  // Translucent white for controls on dark call screens
+
   static const onDarkSoft = Color(0x26FFFFFF);
 }
 

@@ -80,7 +80,7 @@ class SavedRecordScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 OutlinedButton(
                   onPressed: () {
-                    // Simple success = Toast on Home.
+
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text('Demo prescription reviewed')),
                     );

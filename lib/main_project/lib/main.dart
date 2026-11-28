@@ -1,3 +1,5 @@
+import 'core/launch_cubit.dart';
+import 'features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'core/ui.dart';
@@ -7,8 +9,12 @@ import 'data/auth_cubit.dart';
 import 'data/medical_store.dart';
 import 'features/consultation_flow/bloc/consultation_cubit.dart';
 import 'features/patient/patient_screens.dart';
+import 'features/extras/core/emergency_card_store.dart';
+import 'features/extras/bloc/assistant_chat_cubit.dart';
 import 'screens/welcome_screen.dart';
 import 'screens/quick_unlock_screen.dart';
+import 'core/patient_bottom_navigation.dart';
+import 'features/consultation_flow/bloc/call_media_cubit.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,6 +22,9 @@ void main() {
     BlocProvider<AuthCubit>(create: (_) => AuthCubit(AuthService.instance)),
     BlocProvider<MedicalStore>.value(value: MedicalStore.instance),
     BlocProvider<ConsultationCubit>(create: (_) => ConsultationCubit()),
+    BlocProvider<CallMediaCubit>.value(value: CallMediaCubit.instance),
+    BlocProvider<EmergencyCardStore>.value(value: EmergencyCardStore.instance),
+    BlocProvider<AssistantChatCubit>.value(value: AssistantChatCubit.instance),
   ], child: const MediCoreApp()));
 }
 
@@ -33,32 +42,31 @@ class MediCoreApp extends StatelessWidget {
       onGenerateRoute: AppRoutes.generate);
 }
 
-class LaunchGate extends StatefulWidget {
+class LaunchGate extends StatelessWidget {
   const LaunchGate({super.key});
-  @override
-  State<LaunchGate> createState() => _LaunchGateState();
-}
 
-class _LaunchGateState extends State<LaunchGate> {
-  late final Future<bool> restored = context.read<AuthCubit>().restore();
   @override
-  Widget build(BuildContext context) => FutureBuilder<bool>(
-      future: restored,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData)
-          return const Scaffold(
-              body: Center(child: CircularProgressIndicator()));
-        if (snapshot.data != true) return const WelcomeScreen();
-        return FutureBuilder<bool>(
-            future: context.read<AuthCubit>().biometricEnabled,
-            builder: (context, b) {
-              if (!b.hasData)
-                return const Scaffold(
-                    body: Center(child: CircularProgressIndicator()));
-              if (b.data == true) return const QuickUnlockScreen();
-              return context.read<AuthCubit>().role == 'doctor'
-                  ? AppRoutes.doctorDashboard()
-                  : const PatientHomeScreen();
-            });
-      });
+  Widget build(BuildContext context) => BlocProvider<LaunchCubit>(
+        create: (context) =>
+            LaunchCubit(context.read<AuthCubit>())..initialize(),
+        child: BlocBuilder<LaunchCubit, LaunchDestination>(
+          builder: (context, destination) {
+            switch (destination) {
+              case LaunchDestination.loading:
+                return const SplashScreen();
+              case LaunchDestination.welcome:
+                return const WelcomeScreen();
+              case LaunchDestination.quickUnlock:
+                return const QuickUnlockScreen();
+              case LaunchDestination.doctor:
+                return AppRoutes.doctorDashboard();
+              case LaunchDestination.patient:
+                return const PatientNavigationFrame(
+                  route: '/patient/home',
+                  child: PatientHomeScreen(),
+                );
+            }
+          },
+        ),
+      );
 }

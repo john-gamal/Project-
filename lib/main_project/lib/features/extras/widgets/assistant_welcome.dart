@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import 'white_card.dart';
 
-/// Empty-chat state ("Hi, how can I help?" + suggestions).
 class AssistantWelcome extends StatelessWidget {
   final ValueChanged<String> onSuggestionTap;
   const AssistantWelcome({super.key, required this.onSuggestionTap});

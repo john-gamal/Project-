@@ -19,8 +19,8 @@ class AllergyEntry {
   factory AllergyEntry.fromJson(Map<String,dynamic> m)=>AllergyEntry(m['name']??'',m['severity']??'Mild',m['reaction']??'');
 }
 class MedicalVisit {
-  MedicalVisit(this.doctor,this.specialty,this.date,{this.upcoming=false});
-  final String doctor,specialty,date;
+  MedicalVisit(this.doctor,this.specialty,this.date,{this.upcoming=false,this.type='video'});
+  final String doctor,specialty,date,type;
   final bool upcoming;
   bool get isPast {
     if(!upcoming)return true;
@@ -28,12 +28,12 @@ class MedicalVisit {
     if(day==null)return false;
     final today=DateTime.now();return day.isBefore(DateTime(today.year,today.month,today.day));
   }
-  Map<String,dynamic> toJson()=>{'doctor':doctor,'specialty':specialty,'date':date,'upcoming':upcoming};
-  factory MedicalVisit.fromJson(Map<String,dynamic> m)=>MedicalVisit(m['doctor']??'',m['specialty']??'',m['date']??'',upcoming:m['upcoming']==true);
+  Map<String,dynamic> toJson()=>{'doctor':doctor,'specialty':specialty,'date':date,'upcoming':upcoming,'type':type};
+  factory MedicalVisit.fromJson(Map<String,dynamic> m)=>MedicalVisit(m['doctor']??'',m['specialty']??'',m['date']??'',upcoming:m['upcoming']==true,type:m['type']??'video');
 }
-/// An immutable revision is emitted after each mutation; widgets rebuild via
-/// BlocBuilder rather than ChangeNotifier / AnimatedBuilder.
-/// Snapshot of persisted patient data exposed through the BLoC stream.
+
+
+
 class MedicalState {
   final int revision;
   final String? account;
@@ -80,7 +80,7 @@ class MedicalStore extends Cubit<MedicalState> {
       conditions.addAll(List<String>.from(m['conditions']??[]));pastHistory.addAll(List<String>.from(m['pastHistory']??[]));
       medications.addAll(List<String>.from(m['medications']??[]));accessDoctors.addAll(List<String>.from(m['accessDoctors']??[]));
       visits.addAll(((m['visits'] as List?)??[]).map((e)=>MedicalVisit.fromJson(Map<String,dynamic>.from(e))));
-    }else{pastHistory.addAll(['Appendectomy · Surgery · 2019','Tonsillitis · Resolved · 2020']);await _persist();}
+    }else{await _persist();}
     emit(_snapshot());
   }
   MedicalState _snapshot() => MedicalState(
@@ -103,12 +103,12 @@ class MedicalStore extends Cubit<MedicalState> {
   void addDocument(String title,{String category='Document',String? path}){documents.insert(0,MedicalDocument(title,category,DateTime.now().toIso8601String().substring(0,10),path:path));_changed();}
   void removeDocument(MedicalDocument d){documents.remove(d);_changed();
     final file=d.path;if(file!=null&&file.split('/').last.startsWith('medicore_')){
-      // Delete only local managed copies, not the user's original picked file.
+
       _deleteManagedFile(file);
     }
   }
   Future<void> _deleteManagedFile(String path) async {
-    // Files are retained if removal fails; no unsafe deletion of source files.
+
     try {final f=File(path);if(await f.exists())await f.delete();}catch(_){ }
   }
   void shareDocument(MedicalDocument d){d.shared=true;_changed();}

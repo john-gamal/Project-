@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../core/emergency_card_store.dart';
 
-/// Returns an [EmergencyContact] (save), the string 'remove', or null (cancel).
 Future<Object?> showContactDialog(BuildContext context,
     {EmergencyContact? existing}) {
   return showDialog<Object>(
@@ -78,8 +77,7 @@ class _ContactDialogState extends State<_ContactDialog> {
         if (widget.existing != null)
           TextButton(
             onPressed: () => Navigator.pop(context, 'remove'),
-            child: const Text('Remove',
-                style: TextStyle(color: AppColors.red)),
+            child: const Text('Remove', style: TextStyle(color: AppColors.red)),
           ),
         TextButton(
             onPressed: () => Navigator.pop(context),

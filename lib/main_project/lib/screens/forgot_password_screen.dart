@@ -1,3 +1,5 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../core/screen_state_cubit.dart';
 import 'package:project/screens/chek_email_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -10,23 +12,24 @@ class ForgotPasswordScreen extends StatefulWidget {
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final emailController = TextEditingController();
-  String? error;
+  final _ui = ScreenStateCubit({'error': null});
+  String? get error => _ui.read<String?>('error');
 
   @override
   void dispose() {
     emailController.dispose();
+    _ui.close();
     super.dispose();
   }
 
   void sendResetLink() {
     final email = emailController.text.trim();
     if (!email.contains('@') || !email.contains('.')) {
-      setState(() => error = 'Please enter a valid email.');
+      _ui.set('error', 'Please enter a valid email.');
       return;
     }
-    setState(() => error = null);
+    _ui.set('error', null);
 
-    // TODO: ابعتي request الـ reset link بالـ API
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => CheckEmailScreen(email: email)),
@@ -34,7 +37,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<ScreenStateCubit, ScreenUiState>(
+        bloc: _ui,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -53,8 +62,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Column(
               children: [
                 const SizedBox(height: 10),
-
-                // Top bar
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -81,7 +88,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                   ],
                 ),
-
                 Expanded(
                   child: Center(
                     child: SingleChildScrollView(
@@ -89,7 +95,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Lock icon
                           Center(
                             child: Container(
                               width: 78,
@@ -125,8 +130,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 height: 1.4),
                           ),
                           const SizedBox(height: 14),
-
-                          // Email
                           const Text('Email',
                               style: TextStyle(
                                   fontSize: 10, color: Color(0xFF8A8A99))),
@@ -168,8 +171,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             ),
                           ],
                           const SizedBox(height: 12),
-
-                          // Send reset link button
                           InkWell(
                             onTap: sendResetLink,
                             borderRadius: BorderRadius.circular(30),
@@ -215,8 +216,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                   ),
                 ),
-
-                // Back to sign in
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: const Text.rich(

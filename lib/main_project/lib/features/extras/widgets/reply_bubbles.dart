@@ -33,7 +33,6 @@ class DisclaimerBox extends StatelessWidget {
   }
 }
 
-/// Renders one assistant message according to its [ReplyKind].
 class ReplyView extends StatelessWidget {
   final ChatMessage message;
   final VoidCallback onRetry;
@@ -83,7 +82,7 @@ class ReplyView extends StatelessWidget {
               ],
               if (message.sources.isNotEmpty) ...[
                 const SizedBox(height: 12),
-                const Text('Sources',
+                const Text('Example references (not live)',
                     style: TextStyle(fontSize: 12, color: AppColors.muted)),
                 const SizedBox(height: 6),
                 Wrap(
@@ -93,7 +92,8 @@ class ReplyView extends StatelessWidget {
                       .map((s) => TapChip(s,
                           bg: AppColors.blueSoft,
                           fg: AppColors.blueText,
-                          onTap: () => showInfo(context, 'Opening $s (demo)')))
+                          onTap: () => showInfo(context,
+                              'External reference not connected (demo)')))
                       .toList(),
                 ),
               ],
@@ -123,8 +123,7 @@ class ReplyView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(message.text,
-              style: const TextStyle(fontSize: 14, height: 1.4)),
+          Text(message.text, style: const TextStyle(fontSize: 14, height: 1.4)),
           const SizedBox(height: 12),
           const Text('You could ask me',
               style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -169,7 +168,8 @@ class ReplyView extends StatelessWidget {
               const Text(
                 'Call emergency services now. If you have a prescribed '
                 'epinephrine auto-injector, use it as directed and stay with someone.',
-                style: TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
+                style:
+                    TextStyle(color: Colors.white, fontSize: 13, height: 1.4),
               ),
               const SizedBox(height: 14),
               PrimaryButton(
@@ -177,8 +177,8 @@ class ReplyView extends StatelessWidget {
                 icon: Icons.call,
                 color: Colors.white,
                 textColor: AppColors.redDark,
-                onPressed: () =>
-                    confirmCall(context, 'emergency services', number: emergencyNumber),
+                onPressed: () => confirmCall(context, 'emergency services',
+                    number: emergencyNumber),
               ),
               const SizedBox(height: 10),
               PrimaryButton(
@@ -192,8 +192,8 @@ class ReplyView extends StatelessWidget {
                 label: 'Share location',
                 icon: Icons.location_on_outlined,
                 color: AppColors.redDark,
-                onPressed: () => showInfo(context,
-                    'Location sharing needs a location plugin (demo)'),
+                onPressed: () => showInfo(
+                    context, 'Location sharing needs a location plugin (demo)'),
               ),
             ],
           ),

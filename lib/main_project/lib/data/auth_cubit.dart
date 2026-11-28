@@ -11,8 +11,8 @@ class AuthState {
   bool get authenticated => email != null;
 }
 
-/// Application session state. Authentication / secure storage remain in
-/// AuthService (repository); widgets use AuthCubit for auth-related actions.
+
+
 class AuthCubit extends Cubit<AuthState> {
   AuthCubit(this._service) : super(const AuthState());
   final AuthService _service;
@@ -48,4 +48,10 @@ class AuthCubit extends Cubit<AuthState> {
   Future<bool> authenticateBiometric() => _service.authenticateBiometric();
   Future<bool> enableBiometrics() => _service.enableBiometrics();
   Future<void> disableBiometrics() => _service.disableBiometrics();
+  String get biometricError => _service.biometricError;
+  Future<bool> biometricSignIn(String expectedRole) async {
+    final ok = await _service.biometricSignIn(expectedRole);
+    if (ok) _publish();
+    return ok;
+  }
 }

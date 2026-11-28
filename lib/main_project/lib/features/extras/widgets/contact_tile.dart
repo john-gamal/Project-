@@ -7,7 +7,7 @@ class ContactTile extends StatelessWidget {
   final String relation;
   final String phone;
   final bool editable;
-  final VoidCallback? onAction; // call (view mode) or edit (editable mode)
+  final VoidCallback? onAction;
   const ContactTile({
     super.key,
     required this.name,
@@ -52,8 +52,7 @@ class ContactTile extends StatelessWidget {
                   color: editable ? Colors.transparent : AppColors.green,
                   shape: BoxShape.circle),
               child: Icon(editable ? Icons.edit_outlined : Icons.call,
-                  size: 18,
-                  color: editable ? AppColors.muted : Colors.white),
+                  size: 18, color: editable ? AppColors.muted : Colors.white),
             ),
           ),
         ],

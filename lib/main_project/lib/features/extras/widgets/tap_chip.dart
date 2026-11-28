@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 
-/// Tappable chip with a 44px minimum touch target.
 class TapChip extends StatelessWidget {
   final String text;
   final Color bg;
@@ -27,8 +26,6 @@ class TapChip extends StatelessWidget {
           color: selected ? AppColors.ink : bg,
           borderRadius: BorderRadius.circular(22),
         ),
-        // Center(widthFactor: 1) keeps the chip as wide as its text
-        // (Container.alignment would stretch it to full width).
         child: Center(
           widthFactor: 1,
           child: Text(text,

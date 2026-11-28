@@ -115,24 +115,7 @@ class _ChooseDoctorScreenState extends State<ChooseDoctorScreen> {
               ),
           ],
         ),
-        bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: AppDecor.bottomPadding,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(34),
-              child: NavigationBar(onDestinationSelected: (i) {final routes=['/patient/home','/patient/records','/patient/visits','/patient/notifications','/patient/profile']; Navigator.pushNamedAndRemoveUntil(context,routes[i],(r)=>false);},
-                selectedIndex: 2,
-                destinations: [
-                  NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-                  NavigationDestination(icon: Icon(Icons.folder_outlined), selectedIcon: Icon(Icons.folder), label: 'Records'),
-                  NavigationDestination(icon: Icon(Icons.calendar_today_outlined), selectedIcon: Icon(Icons.calendar_today), label: 'Visits'),
-                  NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Alerts'),
-                  NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
-                ],
-              ),
-            ),
-          ),
-        ),
+
       ),
     );
   }

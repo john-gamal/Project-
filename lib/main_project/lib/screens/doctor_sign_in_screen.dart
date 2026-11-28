@@ -1,11 +1,11 @@
+import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-
 import 'doctor_registration_screen.dart';
 import 'enable_face_id_screen.dart';
 import 'forgot_password_screen.dart';
 import 'sign_in_screen.dart';
-import '../../data/auth_cubit.dart';
+import '../data/auth_cubit.dart';
 
 class DoctorSignInScreen extends StatefulWidget {
   const DoctorSignInScreen({super.key});
@@ -17,24 +17,52 @@ class DoctorSignInScreen extends StatefulWidget {
 class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
-  String? error;
+  final _ui = ScreenStateCubit({'error': null});
+  String? get error => _ui.read<String?>('error');
 
   @override
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
+    _ui.close();
     super.dispose();
   }
 
   Future<void> signIn() async {
-    final ok=await context.read<AuthCubit>().signIn(emailController.text.trim(),passwordController.text,'doctor');
-    if(!mounted)return;
-    if(ok){Navigator.of(context).pushNamedAndRemoveUntil('/doctor/home',(_)=>false);return;}
-    setState(()=>error='Wrong doctor email/password or account not registered as doctor.');
+    final ok = await context
+        .read<AuthCubit>()
+        .signIn(emailController.text.trim(), passwordController.text, 'doctor');
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil('/doctor/home', (_) => false);
+      return;
+    }
+    _ui.set('error',
+        'Wrong doctor email/password or account not registered as doctor.');
+  }
+
+  Future<void> biometricSignIn() async {
+    final auth = context.read<AuthCubit>();
+    final ok = await auth.biometricSignIn('doctor');
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil('/doctor/home', (_) => false);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(auth.biometricError)));
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<ScreenStateCubit, ScreenUiState>(
+        bloc: _ui,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -54,8 +82,6 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-
-                // Top bar
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -85,13 +111,11 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                   ],
                 ),
                 const SizedBox(height: 16),
-
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Role chip (Change يرجّعك لدور تاني)
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -133,7 +157,6 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-
                         const Text(
                           'Welcome, Doctor',
                           style: TextStyle(
@@ -151,8 +174,6 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                           ),
                         ),
                         const SizedBox(height: 18),
-
-                        // Work email
                         const Text(
                           'Work email',
                           style: TextStyle(
@@ -194,8 +215,6 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // Password
                         const Text(
                           'Password',
                           style: TextStyle(
@@ -249,8 +268,6 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                           ),
                         ],
                         const SizedBox(height: 6),
-
-                        // Forgot password
                         Align(
                           alignment: Alignment.centerRight,
                           child: GestureDetector(
@@ -270,8 +287,6 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-
-                        // Sign in button (navy)
                         InkWell(
                           onTap: signIn,
                           borderRadius: BorderRadius.circular(30),
@@ -312,8 +327,12 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                           ),
                         ),
                         const SizedBox(height: 10),
-
-                        // Verification hint (تلميح عادي تحت الحقول)
+                        TextButton.icon(
+                          onPressed: biometricSignIn,
+                          icon: const Icon(Icons.fingerprint),
+                          label: const Text('Sign in with saved biometrics'),
+                        ),
+                        const SizedBox(height: 4),
                         const Row(
                           children: [
                             Icon(
@@ -336,8 +355,6 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                     ),
                   ),
                 ),
-
-                // Apply for an account
                 Center(
                   child: GestureDetector(
                     onTap: () => Navigator.push(

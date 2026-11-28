@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-
 class AppColors {
   static const bgTop = Color(0xFFF7F5FF);
   static const bgBottom = Color(0xFFE2D8F6);
   static const ink = Color(0xFF0B0B14);
-  static const muted = Color(0xFF5B5B6B); // contrast >= 4.5:1 on light bg
+  static const muted = Color(0xFF5B5B6B);
   static const purple = Color(0xFF7C5CD6);
   static const purpleSoft = Color(0xFFE9E1FA);
   static const red = Color(0xFFE5484D);

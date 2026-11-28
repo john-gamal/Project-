@@ -1,8 +1,9 @@
+import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import '../../features/patient/patient_screens.dart';
-import '../../data/medical_store.dart';
-import '../../data/auth_cubit.dart';
+import '../features/patient/patient_screens.dart';
+import '../data/medical_store.dart';
+import '../data/auth_cubit.dart';
 
 class CreateAccountScreen extends StatefulWidget {
   const CreateAccountScreen({super.key});
@@ -18,9 +19,11 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
 
-  bool hidePassword = true;
-  bool agreed = false; // الزر مش شغال غير لما الـ Terms تتفعل
-  String? error;
+  final _ui =
+      ScreenStateCubit({'hidePassword': true, 'agreed': false, 'error': null});
+  bool get hidePassword => _ui.read<bool>('hidePassword');
+  bool get agreed => _ui.read<bool>('agreed');
+  String? get error => _ui.read<String?>('error');
 
   bool get hasLength => passwordController.text.length >= 8;
   bool get hasNumber => RegExp(r'\d').hasMatch(passwordController.text);
@@ -33,6 +36,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     phoneController.dispose();
     passwordController.dispose();
     confirmController.dispose();
+    _ui.close();
     super.dispose();
   }
 
@@ -53,19 +57,34 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
       msg = 'Passwords do not match.';
     }
 
-    setState(() => error = msg);
+    _ui.set('error', msg);
 
-    if(msg==null){
-      final failure=await context.read<AuthCubit>().register(email:email,password:passwordController.text,name:nameController.text.trim(),role:'patient');
-      if(!mounted)return;
-      if(failure!=null){setState(()=>error=failure);return;}
-      MedicalStore.instance.saveProfile(nameController.text.trim(),phone,MedicalStore.instance.height,MedicalStore.instance.weight);
-      Navigator.of(context).pushNamedAndRemoveUntil('/patient/home',(_)=>false);
+    if (msg == null) {
+      final failure = await context.read<AuthCubit>().register(
+          email: email,
+          password: passwordController.text,
+          name: nameController.text.trim(),
+          role: 'patient');
+      if (!mounted) return;
+      if (failure != null) {
+        _ui.set('error', failure);
+        return;
+      }
+      MedicalStore.instance.saveProfile(nameController.text.trim(), phone,
+          MedicalStore.instance.height, MedicalStore.instance.weight);
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil('/patient/home', (_) => false);
     }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<ScreenStateCubit, ScreenUiState>(
+        bloc: _ui,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -84,8 +103,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
             child: Column(
               children: [
                 const SizedBox(height: 10),
-
-                // Top bar
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -107,12 +124,12 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     ),
                     const Text(
                       'Create account',
-                      style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                      style:
+                          TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
@@ -129,12 +146,13 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         const SizedBox(height: 8),
                         const Text(
                           'Your health records, safely in one place',
-                          style: TextStyle(fontSize: 11, color: Color(0xFF8A8A99)),
+                          style:
+                              TextStyle(fontSize: 11, color: Color(0xFF8A8A99)),
                         ),
                         const SizedBox(height: 14),
-
-                        // Full name
-                        const Text('Full name', style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99))),
+                        const Text('Full name',
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFF8A8A99))),
                         const SizedBox(height: 6),
                         Container(
                           height: 44,
@@ -148,16 +166,19 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             decoration: const InputDecoration(
                               border: InputBorder.none,
                               hintText: 'Nadeen Ayman',
-                              hintStyle: TextStyle(fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: Icon(Icons.person_outline, size: 16, color: Color(0xFF55556A)),
-                              contentPadding: EdgeInsets.symmetric(vertical: 13),
+                              hintStyle: TextStyle(
+                                  fontSize: 12, color: Color(0xFF8A8A99)),
+                              prefixIcon: Icon(Icons.person_outline,
+                                  size: 16, color: Color(0xFF55556A)),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 13),
                             ),
                           ),
                         ),
                         const SizedBox(height: 12),
-
-                        // Email
-                        const Text('Email', style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99))),
+                        const Text('Email',
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFF8A8A99))),
                         const SizedBox(height: 6),
                         Container(
                           height: 44,
@@ -172,16 +193,19 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             decoration: const InputDecoration(
                               border: InputBorder.none,
                               hintText: 'nadeen@email.com',
-                              hintStyle: TextStyle(fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: Icon(Icons.mail_outline, size: 16, color: Color(0xFF55556A)),
-                              contentPadding: EdgeInsets.symmetric(vertical: 13),
+                              hintStyle: TextStyle(
+                                  fontSize: 12, color: Color(0xFF8A8A99)),
+                              prefixIcon: Icon(Icons.mail_outline,
+                                  size: 16, color: Color(0xFF55556A)),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 13),
                             ),
                           ),
                         ),
                         const SizedBox(height: 12),
-
-                        // Mobile number
-                        const Text('Mobile number', style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99))),
+                        const Text('Mobile number',
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFF8A8A99))),
                         const SizedBox(height: 6),
                         Container(
                           height: 44,
@@ -196,16 +220,19 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             decoration: const InputDecoration(
                               border: InputBorder.none,
                               hintText: '01xxxxxxxxx',
-                              hintStyle: TextStyle(fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: Icon(Icons.phone_outlined, size: 16, color: Color(0xFF55556A)),
-                              contentPadding: EdgeInsets.symmetric(vertical: 13),
+                              hintStyle: TextStyle(
+                                  fontSize: 12, color: Color(0xFF8A8A99)),
+                              prefixIcon: Icon(Icons.phone_outlined,
+                                  size: 16, color: Color(0xFF55556A)),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 13),
                             ),
                           ),
                         ),
                         const SizedBox(height: 12),
-
-                        // Password
-                        const Text('Password', style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99))),
+                        const Text('Password',
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFF8A8A99))),
                         const SizedBox(height: 6),
                         Container(
                           height: 44,
@@ -216,28 +243,32 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           child: TextField(
                             controller: passwordController,
                             obscureText: hidePassword,
-                            onChanged: (_) => setState(() {}),
+                            onChanged: (_) => _ui.refresh(),
                             style: const TextStyle(fontSize: 12),
                             decoration: InputDecoration(
                               border: InputBorder.none,
                               hintText: 'At least 8 characters',
-                              hintStyle: const TextStyle(fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: const Icon(Icons.lock_outline, size: 16, color: Color(0xFF55556A)),
+                              hintStyle: const TextStyle(
+                                  fontSize: 12, color: Color(0xFF8A8A99)),
+                              prefixIcon: const Icon(Icons.lock_outline,
+                                  size: 16, color: Color(0xFF55556A)),
                               suffixIcon: IconButton(
-                                onPressed: () => setState(() => hidePassword = !hidePassword),
+                                onPressed: () =>
+                                    _ui.set('hidePassword', !hidePassword),
                                 icon: Icon(
-                                  hidePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                                  hidePassword
+                                      ? Icons.visibility_outlined
+                                      : Icons.visibility_off_outlined,
                                   size: 16,
                                   color: const Color(0xFF55556A),
                                 ),
                               ),
-                              contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                              contentPadding:
+                                  const EdgeInsets.symmetric(vertical: 13),
                             ),
                           ),
                         ),
                         const SizedBox(height: 6),
-
-                        // Password rules
                         Wrap(
                           spacing: 12,
                           children: [
@@ -245,29 +276,35 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                               (hasLength ? '✓ ' : '○ ') + '8+ characters',
                               style: TextStyle(
                                 fontSize: 9,
-                                color: hasLength ? const Color(0xFF22A06B) : const Color(0xFF8A8A99),
+                                color: hasLength
+                                    ? const Color(0xFF22A06B)
+                                    : const Color(0xFF8A8A99),
                               ),
                             ),
                             Text(
                               (hasNumber ? '✓ ' : '○ ') + 'A number',
                               style: TextStyle(
                                 fontSize: 9,
-                                color: hasNumber ? const Color(0xFF22A06B) : const Color(0xFF8A8A99),
+                                color: hasNumber
+                                    ? const Color(0xFF22A06B)
+                                    : const Color(0xFF8A8A99),
                               ),
                             ),
                             Text(
                               (hasUpper ? '✓ ' : '○ ') + 'An uppercase letter',
                               style: TextStyle(
                                 fontSize: 9,
-                                color: hasUpper ? const Color(0xFF22A06B) : const Color(0xFF8A8A99),
+                                color: hasUpper
+                                    ? const Color(0xFF22A06B)
+                                    : const Color(0xFF8A8A99),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
-
-                        // Confirm password
-                        const Text('Confirm password', style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99))),
+                        const Text('Confirm password',
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFF8A8A99))),
                         const SizedBox(height: 6),
                         Container(
                           height: 44,
@@ -282,53 +319,57 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             decoration: const InputDecoration(
                               border: InputBorder.none,
                               hintText: 'Repeat password',
-                              hintStyle: TextStyle(fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: Icon(Icons.lock_outline, size: 16, color: Color(0xFF55556A)),
-                              contentPadding: EdgeInsets.symmetric(vertical: 13),
+                              hintStyle: TextStyle(
+                                  fontSize: 12, color: Color(0xFF8A8A99)),
+                              prefixIcon: Icon(Icons.lock_outline,
+                                  size: 16, color: Color(0xFF55556A)),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 13),
                             ),
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // Terms checkbox
                         GestureDetector(
-                          onTap: () => setState(() => agreed = !agreed),
+                          onTap: () => _ui.set('agreed', !agreed),
                           child: Row(
                             children: [
                               Container(
                                 width: 18,
                                 height: 18,
                                 decoration: BoxDecoration(
-                                  color: agreed ? const Color(0xFF07070F) : Colors.white,
+                                  color: agreed
+                                      ? const Color(0xFF07070F)
+                                      : Colors.white,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: agreed ? const Color(0xFF07070F) : const Color(0xFFB5B5C3),
+                                    color: agreed
+                                        ? const Color(0xFF07070F)
+                                        : const Color(0xFFB5B5C3),
                                   ),
                                 ),
                                 child: agreed
-                                    ? const Icon(Icons.check, size: 11, color: Colors.white)
+                                    ? const Icon(Icons.check,
+                                        size: 11, color: Colors.white)
                                     : null,
                               ),
                               const SizedBox(width: 8),
                               const Text(
                                 'I agree to the Terms & Privacy Policy',
-                                style: TextStyle(fontSize: 10, color: Color(0xFF55556A)),
+                                style: TextStyle(
+                                    fontSize: 10, color: Color(0xFF55556A)),
                               ),
                             ],
                           ),
                         ),
-
-                        // Error message
                         if (error != null) ...[
                           const SizedBox(height: 8),
                           Text(
                             error!,
-                            style: const TextStyle(fontSize: 10, color: Color(0xFFD62839)),
+                            style: const TextStyle(
+                                fontSize: 10, color: Color(0xFFD62839)),
                           ),
                         ],
                         const SizedBox(height: 14),
-
-                        // Create account button
                         Opacity(
                           opacity: agreed ? 1 : 0.4,
                           child: InkWell(
@@ -336,7 +377,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                             borderRadius: BorderRadius.circular(30),
                             child: Container(
                               height: 48,
-                              padding: const EdgeInsets.only(left: 22, right: 8),
+                              padding:
+                                  const EdgeInsets.only(left: 22, right: 8),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF07070F),
                                 borderRadius: BorderRadius.circular(30),
@@ -376,8 +418,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     ),
                   ),
                 ),
-
-                // Already have an account
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: const Text.rich(

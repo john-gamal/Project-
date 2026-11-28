@@ -25,8 +25,6 @@ class WelcomeScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 16),
-
-                // Logo
                 const Row(
                   children: [
                     Icon(Icons.favorite, size: 16, color: Color(0xFF0B0B14)),
@@ -39,8 +37,6 @@ class WelcomeScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 56),
-
-                // Title + subtitle
                 const Text(
                   'Smart healthcare\nat your fingertips',
                   style: TextStyle(
@@ -57,8 +53,6 @@ class WelcomeScreen extends StatelessWidget {
                       fontSize: 12, color: Color(0xFF8A8A99), height: 1.4),
                 ),
                 const SizedBox(height: 20),
-
-                // Checklist
                 ...[
                   'All your medical records in one place',
                   'Video visits with verified doctors',
@@ -74,14 +68,11 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-
                 const Text(
                   'Continue as',
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 10),
-
-                // Patient card
                 InkWell(
                   onTap: () => Navigator.push(
                     context,
@@ -144,8 +135,6 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 12),
-
-                // Doctor card
                 InkWell(
                   onTap: () => Navigator.push(
                     context,
@@ -205,8 +194,6 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-
-                // Already have an account
                 Center(
                   child: GestureDetector(
                     onTap: () => Navigator.push(
@@ -234,8 +221,6 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 14),
-
-                // Emergency info
                 const Center(
                   child: Text(
                     '⚠ Emergency info — no login needed',

@@ -35,7 +35,8 @@ class PasswordUpdatedScreen extends StatelessWidget {
                             color: Color(0xFFD9F2E6),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.check, size: 36, color: Color(0xFF16A34A)),
+                          child: const Icon(Icons.check,
+                              size: 36, color: Color(0xFF16A34A)),
                         ),
                         const SizedBox(height: 18),
                         const Text(
@@ -50,14 +51,13 @@ class PasswordUpdatedScreen extends StatelessWidget {
                         const Text(
                           'You can now sign in with your new password.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 11, color: Color(0xFF8A8A99)),
+                          style:
+                              TextStyle(fontSize: 11, color: Color(0xFF8A8A99)),
                         ),
                       ],
                     ),
                   ),
                 ),
-
-                // Sign in button (نهاية واضحة للـ Flow)
                 InkWell(
                   onTap: () => Navigator.pushAndRemoveUntil(
                     context,
@@ -91,7 +91,8 @@ class PasswordUpdatedScreen extends StatelessWidget {
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.arrow_forward, size: 15, color: Color(0xFF0B0B14)),
+                          child: const Icon(Icons.arrow_forward,
+                              size: 15, color: Color(0xFF0B0B14)),
                         ),
                       ],
                     ),

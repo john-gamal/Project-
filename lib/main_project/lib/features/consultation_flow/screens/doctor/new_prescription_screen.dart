@@ -204,7 +204,7 @@ class _NewPrescriptionScreenState extends State<NewPrescriptionScreen> {
           child: Padding(
             padding: AppDecor.bottomPadding,
             child: ElevatedButton.icon(
-              // Cannot continue while the allergy conflict is unresolved.
+
               onPressed: _conflictOpen ? null : () => Navigator.pushNamed(context, AppRoutes.reviewSign),
               iconAlignment: IconAlignment.end,
               icon: const Icon(Icons.arrow_forward),

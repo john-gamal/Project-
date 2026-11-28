@@ -1,9 +1,10 @@
+import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'create_account_screen.dart';
 import 'forgot_password_screen.dart';
-import '../../features/patient/patient_screens.dart';
-import '../../data/auth_cubit.dart';
+import '../features/patient/patient_screens.dart';
+import '../data/auth_cubit.dart';
 import 'doctor_sign_in_screen.dart';
 import 'quick_unlock_screen.dart';
 
@@ -20,35 +21,58 @@ class _SignInScreenState extends State<SignInScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
-  int attemptsLeft = 3;
-  bool showError = false;
-  bool biometricEnabled = true;
+  final _ui = ScreenStateCubit({'attemptsLeft': 3, 'showError': false});
+  int get attemptsLeft => _ui.read<int>('attemptsLeft');
+  bool get showError => _ui.read<bool>('showError');
 
   @override
   void dispose() {
     emailController.dispose();
     passwordController.dispose();
+    _ui.close();
     super.dispose();
   }
 
-  void toggleRole(){Navigator.pushReplacement(context,MaterialPageRoute(builder:(_)=>const DoctorSignInScreen()));}
+  void toggleRole() {
+    Navigator.pushReplacement(
+        context, MaterialPageRoute(builder: (_) => const DoctorSignInScreen()));
+  }
 
   Future<void> signIn() async {
-    final ok=await context.read<AuthCubit>().signIn(emailController.text.trim(),passwordController.text,'patient');
-    if(!mounted)return;
-    if(ok){Navigator.of(context).pushNamedAndRemoveUntil('/patient/home',(_)=>false);return;}
-    setState((){attemptsLeft=(attemptsLeft-1).clamp(0,3);showError=true;});
+    final ok = await context.read<AuthCubit>().signIn(
+        emailController.text.trim(), passwordController.text, 'patient');
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context)
+          .pushNamedAndRemoveUntil('/patient/home', (_) => false);
+      return;
+    }
+    _ui.change(
+        {'attemptsLeft': (attemptsLeft - 1).clamp(0, 3), 'showError': true});
   }
+
   Future<void> biometricSignIn() async {
-    if(context.read<AuthCubit>().email==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Sign in with your password first, then enable biometrics in Profile')));return;}
-    if(await context.read<AuthCubit>().biometricEnabled && await context.read<AuthCubit>().authenticateBiometric()){
-      if(!mounted)return;
-      if(context.read<AuthCubit>().role=='doctor'){Navigator.of(context).pushNamedAndRemoveUntil('/doctor/home',(_)=>false);}else{Navigator.of(context).pushNamedAndRemoveUntil('/patient/home',(_)=>false);}
-    }else if(mounted){ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Biometric unlock is not enabled or was cancelled')));}
+    final auth = context.read<AuthCubit>();
+    final ok =
+        await auth.biometricSignIn(widget.isPatient ? 'patient' : 'doctor');
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pushNamedAndRemoveUntil(
+          widget.isPatient ? '/patient/home' : '/doctor/home', (_) => false);
+    } else {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(auth.biometricError)));
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      BlocBuilder<ScreenStateCubit, ScreenUiState>(
+        bloc: _ui,
+        builder: (context, _) => _buildPage(context),
+      );
+
+  Widget _buildPage(BuildContext context) {
     final roleName = isPatient ? 'Patient' : 'Doctor';
 
     return Scaffold(
@@ -70,8 +94,6 @@ class _SignInScreenState extends State<SignInScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 10),
-
-                // Top bar
                 Stack(
                   alignment: Alignment.center,
                   children: [
@@ -93,20 +115,20 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                     const Text(
                       'Sign in',
-                      style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
+                      style:
+                          TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-
                 Expanded(
                   child: SingleChildScrollView(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Role chip
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
                             color: const Color(0xFFDDE8FF),
                             borderRadius: BorderRadius.circular(8),
@@ -138,7 +160,6 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                         ),
                         const SizedBox(height: 14),
-
                         const Text(
                           'Welcome back',
                           style: TextStyle(
@@ -150,19 +171,21 @@ class _SignInScreenState extends State<SignInScreen> {
                         const SizedBox(height: 6),
                         Text(
                           'Sign in to your ${roleName.toLowerCase()} account',
-                          style: const TextStyle(fontSize: 11, color: Color(0xFF8A8A99)),
+                          style: const TextStyle(
+                              fontSize: 11, color: Color(0xFF8A8A99)),
                         ),
                         const SizedBox(height: 18),
-
-                        // Email
-                        const Text('Email', style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99))),
+                        const Text('Email',
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFF8A8A99))),
                         const SizedBox(height: 6),
                         Container(
                           height: 40,
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF7FA0F0), width: 1.2),
+                            border: Border.all(
+                                color: const Color(0xFF7FA0F0), width: 1.2),
                           ),
                           child: TextField(
                             controller: emailController,
@@ -171,16 +194,19 @@ class _SignInScreenState extends State<SignInScreen> {
                             decoration: const InputDecoration(
                               border: InputBorder.none,
                               hintText: 'nadeen@email.com',
-                              hintStyle: TextStyle(fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: Icon(Icons.mail_outline, size: 15, color: Color(0xFF8A8A99)),
-                              contentPadding: EdgeInsets.symmetric(vertical: 11),
+                              hintStyle: TextStyle(
+                                  fontSize: 12, color: Color(0xFF8A8A99)),
+                              prefixIcon: Icon(Icons.mail_outline,
+                                  size: 15, color: Color(0xFF8A8A99)),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 11),
                             ),
                           ),
                         ),
                         const SizedBox(height: 14),
-
-                        // Password
-                        const Text('Password', style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99))),
+                        const Text('Password',
+                            style: TextStyle(
+                                fontSize: 10, color: Color(0xFF8A8A99))),
                         const SizedBox(height: 6),
                         Container(
                           height: 40,
@@ -188,7 +214,9 @@ class _SignInScreenState extends State<SignInScreen> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: showError ? const Color(0xFFD62839) : Colors.transparent,
+                              color: showError
+                                  ? const Color(0xFFD62839)
+                                  : Colors.transparent,
                               width: 1.2,
                             ),
                           ),
@@ -199,40 +227,40 @@ class _SignInScreenState extends State<SignInScreen> {
                             decoration: const InputDecoration(
                               border: InputBorder.none,
                               hintText: '••••••••',
-                              hintStyle: TextStyle(fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: Icon(Icons.lock_outline, size: 15, color: Color(0xFF8A8A99)),
-                              contentPadding: EdgeInsets.symmetric(vertical: 11),
+                              hintStyle: TextStyle(
+                                  fontSize: 12, color: Color(0xFF8A8A99)),
+                              prefixIcon: Icon(Icons.lock_outline,
+                                  size: 15, color: Color(0xFF8A8A99)),
+                              contentPadding:
+                                  EdgeInsets.symmetric(vertical: 11),
                             ),
                           ),
                         ),
-
-                        // Error message
                         if (showError) ...[
                           const SizedBox(height: 6),
                           Text(
                             'Wrong email or password. $attemptsLeft attempts left.',
-                            style: const TextStyle(fontSize: 10, color: Color(0xFFD62839)),
+                            style: const TextStyle(
+                                fontSize: 10, color: Color(0xFFD62839)),
                           ),
                         ],
                         const SizedBox(height: 6),
-
-                        // Forgot password
                         Align(
                           alignment: Alignment.centerRight,
                           child: GestureDetector(
                             onTap: () => Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+                              MaterialPageRoute(
+                                  builder: (_) => const ForgotPasswordScreen()),
                             ),
                             child: const Text(
                               'Forgot password?',
-                              style: TextStyle(fontSize: 10, color: Color(0xFF2F5BD3)),
+                              style: TextStyle(
+                                  fontSize: 10, color: Color(0xFF2F5BD3)),
                             ),
                           ),
                         ),
                         const SizedBox(height: 12),
-
-                        // Sign in button
                         InkWell(
                           onTap: signIn,
                           borderRadius: BorderRadius.circular(30),
@@ -273,13 +301,12 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                         ),
                         const SizedBox(height: 18),
-
-                        // Biometrics
-                        if (biometricEnabled) ...[
+                        ...[
                           const Center(
                             child: Text(
                               'or unlock with',
-                              style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99)),
+                              style: TextStyle(
+                                  fontSize: 10, color: Color(0xFF8A8A99)),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -288,7 +315,8 @@ class _SignInScreenState extends State<SignInScreen> {
                             children: [Icons.fingerprint, Icons.face]
                                 .map(
                                   (icon) => Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 6),
                                     child: InkWell(
                                       onTap: biometricSignIn,
                                       customBorder: const CircleBorder(),
@@ -300,13 +328,16 @@ class _SignInScreenState extends State<SignInScreen> {
                                           shape: BoxShape.circle,
                                           boxShadow: [
                                             BoxShadow(
-                                              color: Colors.black.withOpacity(0.05),
+                                              color: Colors.black
+                                                  .withOpacity(0.05),
                                               blurRadius: 8,
                                               offset: const Offset(0, 2),
                                             ),
                                           ],
                                         ),
-                                        child: Icon(icon, size: 22, color: const Color(0xFF0B0B14)),
+                                        child: Icon(icon,
+                                            size: 22,
+                                            color: const Color(0xFF0B0B14)),
                                       ),
                                     ),
                                   ),
@@ -319,17 +350,17 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                   ),
                 ),
-
-                // Create account
                 Center(
                   child: GestureDetector(
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const CreateAccountScreen()),
+                      MaterialPageRoute(
+                          builder: (_) => const CreateAccountScreen()),
                     ),
                     child: const Text.rich(
                       TextSpan(
-                        style: TextStyle(fontSize: 10, color: Color(0xFF55556A)),
+                        style:
+                            TextStyle(fontSize: 10, color: Color(0xFF55556A)),
                         children: [
                           TextSpan(text: "Don't have an account? "),
                           TextSpan(
