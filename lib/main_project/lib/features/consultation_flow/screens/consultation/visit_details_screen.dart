@@ -6,15 +6,13 @@ import '../../../../core/app_routes.dart';
 import '../../theme.dart';
 
 class VisitDetailsScreen extends StatelessWidget {
-
-
   const VisitDetailsScreen({super.key, this.canJoin = true});
 
   final bool canJoin;
 
   @override
   Widget build(BuildContext context) {
-    final booking=context.watch<ConsultationCubit>().state;
+    final booking = context.watch<ConsultationCubit>().state;
     return Container(
       decoration: AppDecor.background,
       child: Scaffold(
@@ -25,8 +23,10 @@ class VisitDetailsScreen extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: Chip(
-                avatar: const Icon(Icons.schedule, size: 16, color: AppColors.blue),
-                label: Text('Local demo appointment', style: AppText.label.copyWith(color: AppColors.blue)),
+                avatar:
+                    const Icon(Icons.schedule, size: 16, color: AppColors.blue),
+                label: Text('Local demo appointment',
+                    style: AppText.label.copyWith(color: AppColors.blue)),
                 backgroundColor: AppColors.blueBg,
               ),
             ),
@@ -35,7 +35,9 @@ class VisitDetailsScreen extends StatelessWidget {
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: AppColors.avatarBg,
-                  child: Text(booking.initials, style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
+                  child: Text(booking.initials,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, color: AppColors.navy)),
                 ),
                 title: Text(booking.doctor),
                 subtitle: Text(booking.specialty),
@@ -45,11 +47,20 @@ class VisitDetailsScreen extends StatelessWidget {
             Card(
               child: Column(
                 children: [
-                  ListTile(title: Text('Date'), trailing: Text(booking.visit?.date ?? 'Not scheduled', style: AppText.label)),
+                  ListTile(
+                      title: Text('Date'),
+                      trailing: Text(booking.visit?.date ?? 'Not scheduled',
+                          style: AppText.label)),
                   Divider(),
-                  ListTile(title: Text('Type'), trailing: Text('${booking.type} call', style: AppText.label)),
+                  ListTile(
+                      title: Text('Type'),
+                      trailing:
+                          Text('${booking.type} call', style: AppText.label)),
                   Divider(),
-                  ListTile(title: Text('Reason'), trailing: Text('Blood sugar follow-up', style: AppText.label)),
+                  ListTile(
+                      title: Text('Reason'),
+                      trailing:
+                          Text('Blood sugar follow-up', style: AppText.label)),
                 ],
               ),
             ),
@@ -75,27 +86,39 @@ class VisitDetailsScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ElevatedButton.icon(
-                  onPressed: canJoin ? () => Navigator.pushNamed(context, AppRoutes.secureRoom) : null,
+                  onPressed: canJoin
+                      ? () => Navigator.pushNamed(context, AppRoutes.secureRoom)
+                      : null,
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.play_arrow),
                   label: Text(canJoin ? 'Join visit' : 'Join · opens at 10:20'),
                 ),
                 const SizedBox(height: 10),
-                OutlinedButton(onPressed: () => Navigator.pushNamed(context, AppRoutes.bookVisit), child: const Text('Reschedule')),
+                OutlinedButton(
+                    onPressed: () =>
+                        Navigator.pushNamed(context, AppRoutes.bookVisit),
+                    child: const Text('Reschedule')),
                 TextButton(
                   style: TextButton.styleFrom(foregroundColor: AppColors.red),
                   onPressed: () => showDialog<void>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: const Text('Cancel this visit?', style: AppText.h2),
-                      content: const Text('You can book another time later.', style: AppText.body),
+                      title:
+                          const Text('Cancel this visit?', style: AppText.h2),
+                      content: const Text('You can book another time later.',
+                          style: AppText.body),
                       actions: [
-                        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Keep visit')),
                         TextButton(
-                          style: TextButton.styleFrom(foregroundColor: AppColors.red),
+                            onPressed: () => Navigator.pop(ctx),
+                            child: const Text('Keep visit')),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                              foregroundColor: AppColors.red),
                           onPressed: () {
                             Navigator.pop(ctx);
-                            context.read<ConsultationCubit>().cancel(); Navigator.pushNamedAndRemoveUntil(context, '/patient/visits', (r)=>false);
+                            context.read<ConsultationCubit>().cancel();
+                            Navigator.pushNamedAndRemoveUntil(
+                                context, '/patient/visits', (r) => false);
                           },
                           child: const Text('Cancel visit'),
                         ),

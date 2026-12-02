@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/medical_store.dart';
+import '../data/doctor_workspace.dart';
+import '../features/doctor/doctor_patients_screen.dart';
 import '../features/patient/patient_screens.dart';
 import '../features/documents/document_screens.dart';
 import '../screens/welcome_screen.dart';
-
 import '../features/consultation_flow/screens/consultation/audio_call_screen.dart';
 import '../features/consultation_flow/screens/consultation/book_visit_screen.dart';
 import '../features/consultation_flow/screens/consultation/booking_confirmed_screen.dart';
@@ -40,12 +41,14 @@ import '../features/doctor/doctor_home_screen.dart' as legacy;
 import '../features/extras/extras_routes.dart';
 import 'patient_bottom_navigation.dart';
 import '../features/patient/medical_id_screen.dart';
+import '../features/doctor/doctor_access_screen.dart';
+import '../features/doctor/doctor_profile_screen.dart';
+import '../features/doctor/doctor_schedule_screen.dart';
 
 class AppRoutes {
   static const index = '/patient/home';
   static const assistant = ExtrasRoutes.assistant;
   static const emergencyCard = ExtrasRoutes.emergencyCard;
-
 
   static const chooseDoctor = '/consultation/choose-doctor';
   static const doctorProfile = '/consultation/doctor-profile';
@@ -61,8 +64,11 @@ class AppRoutes {
   static const visitEnded = '/consultation/visit-ended';
   static const visitReport = '/consultation/visit-report';
 
-
   static const doctorHome = '/doctor/home';
+  static const doctorPending = '/doctor/access-pending';
+  static const doctorAccount = '/doctor/profile';
+  static const doctorSchedule = '/doctor/schedule';
+  static const doctorPatients = '/doctor/patients';
   static const patientFile = '/doctor/patient-file';
   static const videoCallDoctor = '/doctor/video-call';
   static const visitSummary = '/doctor/visit-summary';
@@ -84,6 +90,15 @@ class AppRoutes {
       return MaterialPageRoute(
           settings: settings, builder: (_) => const WelcomeScreen());
     }
+    if (role == 'doctor' &&
+        name.startsWith('/doctor/') &&
+        name != doctorPending &&
+        !AuthService.instance.doctorDemoReady) {
+      return MaterialPageRoute(
+        settings: settings,
+        builder: (_) => const DoctorAccessScreen(),
+      );
+    }
     final arg = settings.arguments;
     final doc = arg is MedicalDocument ? arg : null;
     final widget = switch (settings.name) {
@@ -103,6 +118,10 @@ class AppRoutes {
       '/patient/profile/edit' => const EditProfileScreen(),
       '/patient/logout' => const LogoutScreen(),
       '/doctor/home' => _newScreen(AppRoutes.doctorHome)!,
+      doctorPending => const DoctorAccessScreen(),
+      doctorAccount => const DoctorAccountScreen(),
+      doctorSchedule => const DoctorScheduleScreen(),
+      doctorPatients => const DoctorPatientsScreen(),
       '/doctor/legacy-home' => const legacy.DoctorHomeScreen(),
       '/documents' => const DocumentsScreen(),
       '/documents/upload' => const UploadDocumentScreen(),
@@ -119,17 +138,19 @@ class AppRoutes {
       '/documents/access' => const SharedAccessScreen(),
       '/documents/restricted' => const RestrictedAccessScreen(),
       _ => ExtrasRoutes.build(settings.name) ??
-          _newScreen(settings.name) ?? const UnknownRouteScreen(),
+          _newScreen(settings.name) ??
+          const UnknownRouteScreen(),
     };
     final isPatientPage = name.startsWith('/patient/') ||
-        name.startsWith('/consultation/') || name.startsWith('/documents') ||
+        name.startsWith('/consultation/') ||
+        name.startsWith('/documents') ||
         name.startsWith('/extras/');
-    final isCall = name == audioCall || name == videoCall ||
-        name == '/doctor/audio-call';
+    final isCall =
+        name == audioCall || name == videoCall || name == '/doctor/audio-call';
     return MaterialPageRoute(
       builder: (_) => isPatientPage && !isCall
-        ? PatientNavigationFrame(route: name, child: widget)
-        : widget,
+          ? PatientNavigationFrame(route: name, child: widget)
+          : widget,
       settings: settings,
     );
   }
@@ -163,7 +184,10 @@ class AppRoutes {
       visitReport => const VisitReportScreen(),
       doctorHome => const DoctorHomeScreen(),
       patientFile => const PatientFileScreen(),
-      videoCallDoctor => const VideoCallScreen(isDoctor: true),
+      videoCallDoctor => VideoCallScreen(
+          isDoctor: true,
+          remoteName: DoctorWorkspace.selected?.name ?? 'Patient',
+          remoteInitials: DoctorWorkspace.selected?.initials ?? '?'),
       visitSummary => const VisitSummaryScreen(),
       newPrescription => BlocProvider(
           create: (_) => NewPrescriptionCubit(),

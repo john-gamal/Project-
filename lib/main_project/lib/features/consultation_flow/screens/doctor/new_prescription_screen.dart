@@ -1,218 +1,80 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../bloc/new_prescription_cubit.dart';
-import 'package:flutter/material.dart';
-
 import '../../../../core/app_routes.dart';
 import '../../theme.dart';
+import '../../../../data/doctor_workspace.dart';
 
-class NewPrescriptionScreen extends StatefulWidget {
+class NewPrescriptionScreen extends StatelessWidget {
   const NewPrescriptionScreen({super.key});
-
-  @override
-  State<NewPrescriptionScreen> createState() => _NewPrescriptionScreenState();
-}
-
-class _NewPrescriptionScreenState extends State<NewPrescriptionScreen> {
-  bool get _alternative => context.read<NewPrescriptionCubit>().state.alternative;
-  bool get _overridden => context.read<NewPrescriptionCubit>().state.overridden;
-  String get _dose => context.read<NewPrescriptionCubit>().state.dose;
-  String get _frequency => context.read<NewPrescriptionCubit>().state.frequency;
-  String get _duration => context.read<NewPrescriptionCubit>().state.duration;
-
-  bool get _conflictOpen => !_alternative && !_overridden;
-
-  Future<void> _askOverrideReason() {
-    return showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Override allergy warning', style: AppText.h2),
-        content: const TextField(
-          maxLines: 3,
-          decoration: InputDecoration(
-            hintText: 'Reason (required)',
-            fillColor: AppColors.soft,
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          TextButton(
-            style: TextButton.styleFrom(foregroundColor: AppColors.red),
-            onPressed: () {
-              Navigator.pop(ctx);
-              context.read<NewPrescriptionCubit>().setOverridden(true);
-            },
-            child: const Text('Override'),
-          ),
-        ],
-      ),
-    );
-  }
-
+  static const medicines = [
+    'Paracetamol',
+    'Ibuprofen',
+    'Metformin',
+    'Amoxicillin',
+    'Cetirizine',
+    'Omeprazole',
+    'Vitamin D',
+    'Lisinopril'
+  ];
   @override
   Widget build(BuildContext context) {
-    context.watch<NewPrescriptionCubit>();
-    return Container(
-      decoration: AppDecor.background,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('New prescription'),
-          actions: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
-              child: Chip(
-                avatar: const Icon(Icons.warning_amber_rounded, size: 16, color: AppColors.red),
-                label: Text('Penicillin', style: AppText.caption.copyWith(color: AppColors.redText)),
-                backgroundColor: AppColors.redBg,
-              ),
-            ),
-          ],
-        ),
-        body: ListView(
-          padding: AppDecor.pagePadding,
-          children: [
+    final cubit = context.read<NewPrescriptionCubit>();
+    final p = DoctorWorkspace.selected;
+    return Scaffold(
+        appBar: AppBar(title: const Text('New prescription')),
+        body: ListView(padding: AppDecor.pagePadding, children: [
+          Text(p?.name ?? 'Patient', style: AppText.h2),
+          if (p != null)
             Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-                side: BorderSide(color: _conflictOpen ? AppColors.red : Colors.transparent, width: 1.5),
-              ),
-              child: Padding(
-                padding: AppDecor.cardPadding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const CircleAvatar(
-                        backgroundColor: AppColors.lavenderBg,
-                        child: Icon(Icons.medication_outlined, color: AppColors.lavender),
-                      ),
-                      title: Text(_alternative ? 'Azithromycin 500 mg' : 'Amoxicillin 500 mg'),
-                      subtitle: Text(_alternative ? 'Macrolide class' : 'Penicillin class'),
-                    ),
-                    if (_conflictOpen) ...[
-                      Container(
-                        padding: AppDecor.cardPadding,
-                        decoration: BoxDecoration(color: AppColors.redBg, borderRadius: BorderRadius.circular(14)),
-                        child: const Text(
-                          'Allergy conflict — Nadeen has a recorded Penicillin allergy (moderate).',
-                          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.redText),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(46)),
-                              onPressed: () => context.read<NewPrescriptionCubit>().setAlternative(true),
-                              child: const Text('Choose alternative'),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                minimumSize: const Size.fromHeight(46),
-                                backgroundColor: AppColors.red,
-                              ),
-                              onPressed: _askOverrideReason,
-                              child: const Text('Override'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ] else if (_overridden)
-                      const Chip(
-                        avatar: Icon(Icons.edit_note, size: 16, color: AppColors.yellowText),
-                        label: Text('Overridden — reason recorded', style: TextStyle(color: AppColors.yellowText)),
-                        backgroundColor: AppColors.yellowBg,
-                      )
-                    else
-                      const Chip(
-                        avatar: Icon(Icons.check, size: 16, color: AppColors.greenText),
-                        label: Text('No conflicts found', style: TextStyle(color: AppColors.greenText)),
-                        backgroundColor: AppColors.greenBg,
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: AppDecor.cardPadding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: CircleAvatar(
-                        backgroundColor: AppColors.lavenderBg,
-                        child: Icon(Icons.medication_outlined, color: AppColors.lavender),
-                      ),
-                      title: Text('Vitamin D 1000 IU'),
-                      subtitle: Text('No conflicts found ✓'),
-                    ),
-                    const Text('Dose', style: AppText.section),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final v in const ['1 tab', '2 tabs'])
-                          ChoiceChip(
-                            label: Text(v, style: AppText.label.copyWith(color: _dose == v ? AppColors.white : AppColors.textPrimary)),
-                            selected: _dose == v,
-                            onSelected: (_) => context.read<NewPrescriptionCubit>().setDose(v),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const Text('Frequency', style: AppText.section),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final v in const ['Once daily', 'Twice daily'])
-                          ChoiceChip(
-                            label: Text(v, style: AppText.label.copyWith(color: _frequency == v ? AppColors.white : AppColors.textPrimary)),
-                            selected: _frequency == v,
-                            onSelected: (_) => context.read<NewPrescriptionCubit>().setFrequency(v),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    const Text('Duration', style: AppText.section),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 8,
-                      children: [
-                        for (final v in const ['30 d', '60 d', '90 d'])
-                          ChoiceChip(
-                            label: Text(v, style: AppText.label.copyWith(color: _duration == v ? AppColors.white : AppColors.textPrimary)),
-                            selected: _duration == v,
-                            onSelected: (_) => context.read<NewPrescriptionCubit>().setDuration(v),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
+                child: ListTile(
+                    leading: const Icon(Icons.warning_amber),
+                    title: const Text(
+                        'Recorded allergies — check before prescribing'),
+                    subtitle: Text((p.record['allergies'] as List? ?? [])
+                        .map((a) => '${a['name']} (${a['severity']})')
+                        .join(', ')))),
+          const SizedBox(height: 12),
+          Autocomplete<String>(
+              initialValue: TextEditingValue(text: cubit.state.medicine),
+              optionsBuilder: (v) => v.text.trim().isEmpty
+                  ? const Iterable<String>.empty()
+                  : medicines.where(
+                      (m) => m.toLowerCase().contains(v.text.toLowerCase())),
+              onSelected: (v) => cubit.update(medicine: v),
+              fieldViewBuilder: (context, controller, focus, onSubmit) =>
+                  TextField(
+                      controller: controller,
+                      focusNode: focus,
+                      onChanged: (v) => cubit.update(medicine: v),
+                      decoration: const InputDecoration(
+                          labelText: 'Medicine name',
+                          prefixIcon: Icon(Icons.search)))),
+          const Text(
+              'Search suggestions are names only, not verified alternatives or clinical advice.'),
+          const SizedBox(height: 12),
+          TextFormField(
+              initialValue: cubit.state.dose,
+              onChanged: (v) => cubit.update(dose: v),
+              decoration: const InputDecoration(labelText: 'Dose')),
+          const SizedBox(height: 12),
+          TextFormField(
+              initialValue: cubit.state.frequency,
+              onChanged: (v) => cubit.update(frequency: v),
+              decoration: const InputDecoration(labelText: 'Frequency')),
+          const SizedBox(height: 12),
+          TextFormField(
+              initialValue: cubit.state.duration,
+              onChanged: (v) => cubit.update(duration: v),
+              decoration: const InputDecoration(labelText: 'Duration')),
+        ]),
         bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: AppDecor.bottomPadding,
-            child: ElevatedButton.icon(
-
-              onPressed: _conflictOpen ? null : () => Navigator.pushNamed(context, AppRoutes.reviewSign),
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.arrow_forward),
-              label: const Text('Review & sign'),
-            ),
-          ),
-        ),
-      ),
-    );
+            child: Padding(
+                padding: AppDecor.bottomPadding,
+                child: ElevatedButton(
+                    onPressed: () => Navigator.pushNamed(
+                        context, AppRoutes.reviewSign,
+                        arguments: cubit.state),
+                    child: const Text('Review & Sign')))));
   }
 }

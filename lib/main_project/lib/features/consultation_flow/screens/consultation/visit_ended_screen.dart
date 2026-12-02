@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../bloc/visit_ended_cubit.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../core/app_routes.dart';
 import '../../theme.dart';
 
@@ -34,9 +33,11 @@ class _VisitEndedScreenState extends State<VisitEndedScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text('Visit ended', textAlign: TextAlign.center, style: AppText.h1),
+              const Text('Visit ended',
+                  textAlign: TextAlign.center, style: AppText.h1),
               const SizedBox(height: 6),
-              const Text('18:42 with Dr. Cecily Welsh', textAlign: TextAlign.center, style: AppText.caption),
+              const Text('18:42 with Dr. Cecily Welsh',
+                  textAlign: TextAlign.center, style: AppText.caption),
               const SizedBox(height: 24),
               Card(
                 child: Padding(
@@ -50,11 +51,14 @@ class _VisitEndedScreenState extends State<VisitEndedScreen> {
                         children: [
                           for (var i = 1; i <= 5; i++)
                             IconButton(
-                              onPressed: () => context.read<VisitEndedCubit>().setRating(i),
+                              onPressed: () =>
+                                  context.read<VisitEndedCubit>().setRating(i),
                               icon: Icon(
                                 i <= _rating ? Icons.star : Icons.star_border,
                                 size: 32,
-                                color: i <= _rating ? AppColors.yellow : AppColors.toggleOff,
+                                color: i <= _rating
+                                    ? AppColors.yellow
+                                    : AppColors.toggleOff,
                               ),
                             ),
                         ],
@@ -81,14 +85,16 @@ class _VisitEndedScreenState extends State<VisitEndedScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ElevatedButton.icon(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.visitReport),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.visitReport),
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.arrow_forward),
                   label: const Text('View visit report'),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton(
-                  onPressed: () => Navigator.pushNamedAndRemoveUntil(context, '/patient/visits', (r)=>false),
+                  onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                      context, '/patient/visits', (r) => false),
                   child: const Text('Done'),
                 ),
               ],

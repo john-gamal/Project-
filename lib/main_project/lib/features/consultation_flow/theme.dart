@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 
-
 class AppColors {
   AppColors._();
-
 
   static const bgTop = Color(0xFFF6F7FC);
   static const bgMid = Color(0xFFE8ECF8);
   static const bgBottom = Color(0xFFDDD2F4);
-
 
   static const white = Color(0xFFFFFFFF);
   static const black = Color(0xFF0B0B0F);
@@ -17,36 +14,29 @@ class AppColors {
   static const placeholder = Color(0xFFA3A8B8);
   static const soft = Color(0xFFEEF1FA);
 
-
   static const lavenderBg = Color(0xFFE4DAF8);
   static const lavender = Color(0xFF8B6FE8);
 
-
   static const blueBg = Color(0xFFDCE8FE);
   static const blue = Color(0xFF4C8DF6);
-
 
   static const greenBg = Color(0xFFDDF5EA);
   static const green = Color(0xFF2FB67C);
   static const greenText = Color(0xFF1E8E5E);
 
-
   static const yellowBg = Color(0xFFFFF1D6);
   static const yellow = Color(0xFFF5A524);
   static const yellowText = Color(0xFFB77700);
 
-
   static const redBg = Color(0xFFFDE3E5);
   static const red = Color(0xFFEF5560);
   static const redText = Color(0xFFB52E3A);
-
 
   static const navy = Color(0xFF1F2C5C);
   static const avatarBg = Color(0xFFC9D7F8);
   static const dark = Color(0xFF1B2133);
   static const line = Color(0xFFE4E7F0);
   static const toggleOff = Color(0xFFD5D9E6);
-
 
   static const onDarkSoft = Color(0x26FFFFFF);
 }
@@ -79,22 +69,36 @@ class AppDecor {
 class AppText {
   AppText._();
 
-  static const h1 = TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary);
-  static const h2 = TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
-  static const label = TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
-  static const body = TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.textPrimary);
-  static const caption = TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.textSecondary);
-  static const section = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textSecondary);
-  static const onDark = TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.white);
-  static const onDarkSoft = TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.placeholder);
+  static const h1 = TextStyle(
+      fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.textPrimary);
+  static const h2 = TextStyle(
+      fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
+  static const label = TextStyle(
+      fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textPrimary);
+  static const body = TextStyle(
+      fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.textPrimary);
+  static const caption = TextStyle(
+      fontSize: 12,
+      fontWeight: FontWeight.w400,
+      color: AppColors.textSecondary);
+  static const section = TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: AppColors.textSecondary);
+  static const onDark = TextStyle(
+      fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.white);
+  static const onDarkSoft = TextStyle(
+      fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.placeholder);
 }
 
 class AppTheme {
   AppTheme._();
 
   static const _pill = StadiumBorder();
-  static const _radius20 = RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20)));
-  static const _buttonText = TextStyle(fontFamily: 'Outfit', fontSize: 15, fontWeight: FontWeight.w600);
+  static const _radius20 = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(20)));
+  static const _buttonText = TextStyle(
+      fontFamily: 'Outfit', fontSize: 15, fontWeight: FontWeight.w600);
 
   static ThemeData get light {
     return ThemeData(
@@ -136,7 +140,8 @@ class AppTheme {
         titleTextStyle: AppText.label,
         subtitleTextStyle: AppText.caption,
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.line, space: 1, thickness: 1),
+      dividerTheme:
+          const DividerThemeData(color: AppColors.line, space: 1, thickness: 1),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.black,
@@ -170,10 +175,15 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.white,
         hintStyle: const TextStyle(color: AppColors.placeholder, fontSize: 14),
-        labelStyle: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        labelStyle:
+            const TextStyle(color: AppColors.textSecondary, fontSize: 14),
         contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+        border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(16),
+            borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.blue, width: 1.5),
@@ -191,13 +201,17 @@ class AppTheme {
       switchTheme: SwitchThemeData(
         thumbColor: const WidgetStatePropertyAll(AppColors.white),
         trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? AppColors.black : AppColors.toggleOff,
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.black
+              : AppColors.toggleOff,
         ),
         trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? AppColors.black : AppColors.white,
+          (s) => s.contains(WidgetState.selected)
+              ? AppColors.black
+              : AppColors.white,
         ),
         checkColor: const WidgetStatePropertyAll(AppColors.white),
       ),
@@ -205,10 +219,14 @@ class AppTheme {
         style: ButtonStyle(
           side: const WidgetStatePropertyAll(BorderSide.none),
           backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? AppColors.black : AppColors.white,
+            (s) => s.contains(WidgetState.selected)
+                ? AppColors.black
+                : AppColors.white,
           ),
           foregroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected) ? AppColors.white : AppColors.textPrimary,
+            (s) => s.contains(WidgetState.selected)
+                ? AppColors.white
+                : AppColors.textPrimary,
           ),
         ),
       ),
@@ -218,30 +236,37 @@ class AppTheme {
         indicatorColor: AppColors.lavenderBg,
         height: 68,
         labelTextStyle: const WidgetStatePropertyAll(
-          TextStyle(fontFamily: 'Outfit', fontSize: 11, fontWeight: FontWeight.w500),
+          TextStyle(
+              fontFamily: 'Outfit', fontSize: 11, fontWeight: FontWeight.w500),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(
-            color: s.contains(WidgetState.selected) ? AppColors.lavender : AppColors.textSecondary,
+            color: s.contains(WidgetState.selected)
+                ? AppColors.lavender
+                : AppColors.textSecondary,
           ),
         ),
       ),
       dialogTheme: const DialogThemeData(
         backgroundColor: AppColors.white,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(24))),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(24))),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: AppColors.white,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       ),
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: AppColors.black,
-        contentTextStyle: TextStyle(fontFamily: 'Outfit', color: AppColors.white),
+        contentTextStyle:
+            TextStyle(fontFamily: 'Outfit', color: AppColors.white),
         behavior: SnackBarBehavior.floating,
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.lavender),
+      progressIndicatorTheme:
+          const ProgressIndicatorThemeData(color: AppColors.lavender),
     );
   }
 }

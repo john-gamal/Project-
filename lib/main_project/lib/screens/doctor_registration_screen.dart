@@ -3,9 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import '../data/auth_cubit.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as path;
+import 'dart:io';
 
 class DoctorRegistrationScreen extends StatefulWidget {
-  const DoctorRegistrationScreen({super.key, required int startStep});
+  const DoctorRegistrationScreen({super.key, this.startStep = 1});
+
+  final int startStep;
 
   @override
   State<DoctorRegistrationScreen> createState() =>
@@ -17,13 +22,17 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
     'step': 1,
     'agreed': false,
     'specialty': null,
+    'proof': null,
     'uploaded': false,
+    'busy': false,
     'error': null
   });
   int get step => _ui.read<int>('step');
   bool get agreed => _ui.read<bool>('agreed');
   String? get specialty => _ui.read<String?>('specialty');
   bool get uploaded => _ui.read<bool>('uploaded');
+  PlatformFile? get selectedProof => _ui.read<PlatformFile?>('proof');
+  bool get busy => _ui.read<bool>('busy');
   String? get error => _ui.read<String?>('error');
 
   final nameController = TextEditingController();
@@ -54,7 +63,112 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
     }
   }
 
+  Future<void> selectProof() async {
+    if (busy) return;
+
+    final choosePdf = await showModalBottomSheet<bool>(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+      ),
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Upload practice certificate',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Choose a PDF document or a photo (up to 10 MB).',
+              style: TextStyle(fontSize: 13, color: Colors.black54),
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.picture_as_pdf_outlined,
+                  color: Color(0xFF7C3AED)),
+              title: const Text('Choose PDF document'),
+              subtitle: const Text('Browse Files / Downloads'),
+              onTap: () => Navigator.of(sheetContext).pop(true),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading:
+                  const Icon(Icons.image_outlined, color: Color(0xFF7C3AED)),
+              title: const Text('Choose image'),
+              subtitle: const Text('Choose JPG, JPEG or PNG'),
+              onTap: () => Navigator.of(sheetContext).pop(false),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (!mounted || choosePdf == null) return;
+
+    try {
+      final selected = await FilePicker.pickFile(
+        type: choosePdf ? FileType.any : FileType.image,
+      );
+      if (!mounted || selected == null) return;
+
+      final ext = path.extension(selected.name).toLowerCase();
+      final accepted =
+          choosePdf ? ext == '.pdf' : {'.jpg', '.jpeg', '.png'}.contains(ext);
+      if (!accepted) {
+        _ui.set(
+          'error',
+          choosePdf
+              ? 'Please select a PDF document from Files.'
+              : 'Please select a JPG or PNG image.',
+        );
+        return;
+      }
+
+      final length = await selected.length();
+      if (!mounted) return;
+      if (length != null && length > 10 * 1024 * 1024) {
+        _ui.set('error', 'Certificate must be smaller than 10 MB.');
+        return;
+      }
+
+      _ui.change({'proof': selected, 'uploaded': true, 'error': null});
+    } catch (e) {
+      if (mounted) {
+        _ui.set('error', 'Could not choose certificate: $e');
+      }
+    }
+  }
+
+  Future<String> saveProof(PlatformFile file) async {
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty || bytes.length > 10 * 1024 * 1024) {
+      throw StateError(
+          'Certificate must be a non-empty PDF or image, max 10 MB.');
+    }
+    final ext = path.extension(file.name).toLowerCase();
+    if (!{'.pdf', '.jpg', '.jpeg', '.png'}.contains(ext)) {
+      throw StateError('Only PDF, JPG and PNG certificates are supported.');
+    }
+    final dir = Directory(path.join(
+      (await getApplicationSupportDirectory()).path,
+      'doctor_credentials',
+    ));
+    await dir.create(recursive: true);
+    final safeName = 'certificate_${DateTime.now().microsecondsSinceEpoch}$ext';
+    final localFile = File(path.join(dir.path, safeName));
+    await localFile.writeAsBytes(bytes, flush: true);
+    return localFile.path;
+  }
+
   Future<void> next() async {
+    if (busy) return;
     String? msg;
 
     if (step == 1) {
@@ -84,7 +198,8 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
         msg = 'Please enter your medical license number.';
       }
     } else {
-      if (!uploaded) msg = 'Please upload your license & ID.';
+      if (!uploaded || selectedProof == null)
+        msg = 'Please upload a clear PDF or photo of your license to practise.';
     }
 
     _ui.set('error', msg);
@@ -93,20 +208,38 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
     if (step < 3) {
       _ui.set('step', step + 1);
     } else {
-      final failure = await context.read<AuthCubit>().register(
-          email: emailController.text.trim(),
-          password: passwordController.text,
-          name: nameController.text.trim(),
-          role: 'doctor',
-          specialty: specialty,
-          license: licenseController.text.trim());
-      if (!mounted) return;
-      if (failure != null) {
-        _ui.set('error', failure);
-        return;
+      _ui.set('busy', true);
+      String? savedPath;
+      try {
+        savedPath = await saveProof(selectedProof!);
+        if (!mounted) return;
+        final failure = await context.read<AuthCubit>().register(
+              email: emailController.text.trim(),
+              password: passwordController.text,
+              name: nameController.text.trim(),
+              role: 'doctor',
+              specialty: specialty,
+              license: licenseController.text.trim(),
+              proofPath: savedPath,
+              proofName: selectedProof!.name,
+            );
+        if (!mounted) return;
+        if (failure != null) {
+          if (savedPath != null) {
+            try {
+              await File(savedPath).delete();
+            } catch (_) {}
+          }
+          _ui.set('error', failure);
+          return;
+        }
+        Navigator.of(context)
+            .pushNamedAndRemoveUntil('/doctor/access-pending', (_) => false);
+      } catch (e) {
+        if (mounted) _ui.set('error', 'Unable to save certificate: $e');
+      } finally {
+        if (mounted) _ui.set('busy', false);
       }
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil('/doctor/home', (_) => false);
     }
   }
 
@@ -438,7 +571,9 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                             TextSpan(
                               style: TextStyle(fontSize: 10, color: grey),
                               children: [
-                                TextSpan(text: 'License & ID  '),
+                                TextSpan(
+                                    text:
+                                        'Professional practice certificate  '),
                                 TextSpan(
                                   text: '* Required',
                                   style: TextStyle(
@@ -450,18 +585,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                           ),
                           const SizedBox(height: 6),
                           InkWell(
-                            onTap: () async {
-                              final result = await FilePicker.pickFile(
-                                  type: FileType.custom,
-                                  allowedExtensions: [
-                                    'pdf',
-                                    'jpg',
-                                    'jpeg',
-                                    'png'
-                                  ]);
-                              if (result != null && mounted)
-                                _ui.set('uploaded', true);
-                            },
+                            onTap: selectProof,
                             borderRadius: BorderRadius.circular(14),
                             child: Container(
                               padding: const EdgeInsets.all(14),
@@ -503,8 +627,9 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                       children: [
                                         Text(
                                           uploaded
-                                              ? 'license_and_id.pdf'
-                                              : 'Upload license & ID',
+                                              ? (selectedProof?.name ??
+                                                  'Certificate selected')
+                                              : 'Upload practice certificate',
                                           style: const TextStyle(
                                               fontWeight: FontWeight.w700,
                                               fontSize: 11),
@@ -512,8 +637,8 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                         const SizedBox(height: 2),
                                         Text(
                                           uploaded
-                                              ? 'Tap to remove'
-                                              : 'PDF or JPG, up to 10 MB',
+                                              ? 'Tap to replace file'
+                                              : 'Choose PDF from Files or photo from Gallery (max 10 MB)',
                                           style: const TextStyle(
                                               fontSize: 9, color: grey),
                                         ),
@@ -539,7 +664,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                   const SizedBox(height: 8),
                 ],
                 InkWell(
-                  onTap: next,
+                  onTap: busy ? null : next,
                   borderRadius: BorderRadius.circular(30),
                   child: Container(
                     height: 48,
@@ -554,7 +679,11 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            step == 3 ? 'Submit for verification' : 'Continue',
+                            busy
+                                ? 'Saving certificate...'
+                                : (step == 3
+                                    ? 'Submit certificate'
+                                    : 'Continue'),
                             style: const TextStyle(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,

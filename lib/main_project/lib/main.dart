@@ -1,4 +1,5 @@
 import 'core/launch_cubit.dart';
+import 'features/doctor/doctor_access_screen.dart';
 import 'features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -58,6 +59,8 @@ class LaunchGate extends StatelessWidget {
                 return const WelcomeScreen();
               case LaunchDestination.quickUnlock:
                 return const QuickUnlockScreen();
+              case LaunchDestination.doctorWaiting:
+                return const DoctorAccessScreen();
               case LaunchDestination.doctor:
                 return AppRoutes.doctorDashboard();
               case LaunchDestination.patient:

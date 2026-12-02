@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../../../../core/app_routes.dart';
 import '../../theme.dart';
 
@@ -25,7 +24,8 @@ class VisitReportScreen extends StatelessWidget {
                     SizedBox(height: 4),
                     Text('Type 2 diabetes, well controlled', style: AppText.h2),
                     SizedBox(height: 6),
-                    Text('Continue current plan. Re-check HbA1c in 3 months.', style: AppText.body),
+                    Text('Continue current plan. Re-check HbA1c in 3 months.',
+                        style: AppText.body),
                   ],
                 ),
               ),
@@ -37,11 +37,14 @@ class VisitReportScreen extends StatelessWidget {
                   ListTile(
                     leading: const CircleAvatar(
                       backgroundColor: AppColors.lavenderBg,
-                      child: Icon(Icons.medication_outlined, color: AppColors.lavender),
+                      child: Icon(Icons.medication_outlined,
+                          color: AppColors.lavender),
                     ),
                     title: const Text('Prescription Rx #2211'),
                     subtitle: const Text('2 medicines · Metformin, Vitamin D'),
-                    trailing: IconButton(onPressed: () {}, icon: const Icon(Icons.download_outlined)),
+                    trailing: IconButton(
+                        onPressed: () {},
+                        icon: const Icon(Icons.download_outlined)),
                   ),
                   const Divider(),
                   const ListTile(
@@ -72,7 +75,8 @@ class VisitReportScreen extends StatelessWidget {
           child: Padding(
             padding: AppDecor.bottomPadding,
             child: ElevatedButton.icon(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.bookVisit),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.bookVisit),
               iconAlignment: IconAlignment.end,
               icon: const Icon(Icons.arrow_forward),
               label: const Text('Book follow-up'),

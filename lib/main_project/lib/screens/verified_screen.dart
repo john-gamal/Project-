@@ -63,7 +63,7 @@ class VerifiedScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 14),
                         const Text(
-                          "You're verified",
+                          "Doctor workspace ready",
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 22,
@@ -73,7 +73,7 @@ class VerifiedScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'Your doctor account is now active. Patients can find and book you.',
+                          'You can enter the demo doctor workspace. Your medical license is not verified and you cannot receive real patient bookings yet.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 10.5,
@@ -144,7 +144,7 @@ class VerifiedScreen extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: const Text(
-                                      'Verified',
+                                      'Pending review',
                                       style: TextStyle(
                                         fontSize: 8,
                                         fontWeight: FontWeight.w700,
@@ -161,7 +161,7 @@ class VerifiedScreen extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: const Text(
-                                      'Approved today',
+                                      'Demo access',
                                       style: TextStyle(
                                         fontSize: 8,
                                         fontWeight: FontWeight.w700,

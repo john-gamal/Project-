@@ -1,18 +1,41 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../data/doctor_workspace.dart';
 
 class FollowUpStateData {
-  final String range;
-  final int day;
-  final String time;
-  final String mode;
-  final bool remind;
-  const FollowUpStateData({this.range = 'In 2 weeks', this.day = 11, this.time = '10:30', this.mode = 'video', this.remind = true});
+  final DateTime day;
+  final String time, mode;
+  final bool remind, busy;
+  const FollowUpStateData(
+      {required this.day,
+      this.time = '12:00',
+      this.mode = 'video',
+      this.remind = false,
+      this.busy = false});
+  DateTime get appointment {
+    final t = time.split(':');
+    return DateTime(
+        day.year, day.month, day.day, int.parse(t[0]), int.parse(t[1]));
+  }
 }
+
 class FollowUpCubit extends Cubit<FollowUpStateData> {
-  FollowUpCubit() : super(const FollowUpStateData());
-  void setRange(String value) => emit(FollowUpStateData(range: value, day: state.day, time: state.time, mode: state.mode, remind: state.remind));
-  void setDay(int value) => emit(FollowUpStateData(range: state.range, day: value, time: state.time, mode: state.mode, remind: state.remind));
-  void setTime(String value) => emit(FollowUpStateData(range: state.range, day: state.day, time: value, mode: state.mode, remind: state.remind));
-  void setMode(String value) => emit(FollowUpStateData(range: state.range, day: state.day, time: state.time, mode: value, remind: state.remind));
-  void setRemind(bool value) => emit(FollowUpStateData(range: state.range, day: state.day, time: state.time, mode: state.mode, remind: value));
+  final DateTime base;
+  FollowUpCubit() : this._(DoctorWorkspace.visitDate ?? DateTime.now());
+  FollowUpCubit._(this.base)
+      : super(FollowUpStateData(
+            day: DateTime(base.year, base.month, base.day + 1)));
+  List<DateTime> get days => List.generate(
+      7, (i) => DateTime(base.year, base.month, base.day + i + 1));
+  void update(
+          {DateTime? day,
+          String? time,
+          String? mode,
+          bool? remind,
+          bool? busy}) =>
+      emit(FollowUpStateData(
+          day: day ?? state.day,
+          time: time ?? state.time,
+          mode: mode ?? state.mode,
+          remind: remind ?? state.remind,
+          busy: busy ?? state.busy));
 }

@@ -3,8 +3,6 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
-
 class CallMediaState {
   final bool cameraOn;
   final bool microphoneOn;
@@ -20,8 +18,14 @@ class CallMediaState {
     this.loading = false,
     this.error,
   });
-  CallMediaState copyWith({bool? cameraOn, bool? microphoneOn, bool? isVideo,
-    bool? ready, bool? loading, String? error, bool clearError = false}) =>
+  CallMediaState copyWith(
+          {bool? cameraOn,
+          bool? microphoneOn,
+          bool? isVideo,
+          bool? ready,
+          bool? loading,
+          String? error,
+          bool clearError = false}) =>
       CallMediaState(
         cameraOn: cameraOn ?? this.cameraOn,
         microphoneOn: microphoneOn ?? this.microphoneOn,
@@ -44,7 +48,8 @@ class CallMediaCubit extends Cubit<CallMediaState> {
     emit(state.copyWith(
       cameraOn: prefs.getBool('call_camera_${_account!}') ?? true,
       microphoneOn: prefs.getBool('call_mic_${_account!}') ?? true,
-      ready: false, loading: false,
+      ready: false,
+      loading: false,
     ));
   }
 
@@ -54,12 +59,11 @@ class CallMediaCubit extends Cubit<CallMediaState> {
     await prefs.setBool('call_camera_${_account!}', state.cameraOn);
     await prefs.setBool('call_mic_${_account!}', state.microphoneOn);
   }
+
   final RTCVideoRenderer renderer = RTCVideoRenderer();
   MediaStream? _stream;
   bool _rendererReady = false;
   Future<void>? _initializing;
-
-
 
   Future<void> prepare({required bool video}) async {
     if (_initializing != null) await _initializing;
@@ -69,11 +73,16 @@ class CallMediaCubit extends Cubit<CallMediaState> {
     }
     final future = _open(video);
     _initializing = future;
-    try { await future; } finally { _initializing = null; }
+    try {
+      await future;
+    } finally {
+      _initializing = null;
+    }
   }
 
   Future<void> _open(bool video) async {
-    emit(state.copyWith(loading: true, isVideo: video, ready: false, clearError: true));
+    emit(state.copyWith(
+        loading: true, isVideo: video, ready: false, clearError: true));
     try {
       await _releaseTracks();
       if (!_rendererReady) {
@@ -82,7 +91,8 @@ class CallMediaCubit extends Cubit<CallMediaState> {
       }
       final stream = await navigator.mediaDevices.getUserMedia({
         'audio': true,
-        'video': video ? {'facingMode': 'user', 'width': 640, 'height': 480} : false,
+        'video':
+            video ? {'facingMode': 'user', 'width': 640, 'height': 480} : false,
       });
       _stream = stream;
       renderer.srcObject = video ? stream : null;
@@ -90,8 +100,11 @@ class CallMediaCubit extends Cubit<CallMediaState> {
       emit(state.copyWith(loading: false, ready: true, clearError: true));
     } catch (error) {
       await _releaseTracks();
-      emit(state.copyWith(loading: false, ready: false,
-        error: 'Could not open device media. Check camera/microphone permissions: $error'));
+      emit(state.copyWith(
+          loading: false,
+          ready: false,
+          error:
+              'Could not open device media. Check camera/microphone permissions: $error'));
     }
   }
 
@@ -117,8 +130,6 @@ class CallMediaCubit extends Cubit<CallMediaState> {
     _savePreferences();
   }
 
-
-
   Future<String> testDevices() async {
     final video = state.isVideo;
     if (_initializing != null) await _initializing;
@@ -132,9 +143,10 @@ class CallMediaCubit extends Cubit<CallMediaState> {
       if (!await recorder.hasPermission()) {
         result = 'Microphone permission denied. Enable it in phone Settings.';
       } else {
-        final source = await recorder.startStream(
-          const RecordConfig(encoder: AudioEncoder.pcm16bits,
-            sampleRate: 16000, numChannels: 1));
+        final source = await recorder.startStream(const RecordConfig(
+            encoder: AudioEncoder.pcm16bits,
+            sampleRate: 16000,
+            numChannels: 1));
         final subscription = source.listen((bytes) {
           receivedSamples = receivedSamples || bytes.isNotEmpty;
 
@@ -148,9 +160,11 @@ class CallMediaCubit extends Cubit<CallMediaState> {
         await subscription.cancel();
         await recorder.stop();
         if (!receivedSamples) {
-          result = 'Microphone did not deliver audio samples. Check permissions.';
+          result =
+              'Microphone did not deliver audio samples. Check permissions.';
         } else if (peak < 120) {
-          result = 'Microphone captured quiet audio. Speak near the mic and retry.';
+          result =
+              'Microphone captured quiet audio. Speak near the mic and retry.';
         } else {
           result = 'Microphone test passed: live audio input detected.';
         }
@@ -162,7 +176,8 @@ class CallMediaCubit extends Cubit<CallMediaState> {
       await prepare(video: video);
     }
     if (state.error != null) return '$result\nCamera/media: ${state.error}';
-    if (video) return '$result\nCamera preview is ${state.ready ? 'ready' : 'not ready'}.';
+    if (video)
+      return '$result\nCamera preview is ${state.ready ? 'ready' : 'not ready'}.';
     return '$result\nAudio-only: camera was not requested.';
   }
 
@@ -171,7 +186,9 @@ class CallMediaCubit extends Cubit<CallMediaState> {
     _stream = null;
     if (_rendererReady) renderer.srcObject = null;
     if (stream != null) {
-      for (final track in stream.getTracks()) { track.stop(); }
+      for (final track in stream.getTracks()) {
+        track.stop();
+      }
       await stream.dispose();
     }
   }

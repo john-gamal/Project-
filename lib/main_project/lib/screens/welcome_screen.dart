@@ -1,4 +1,5 @@
-import 'package:project/screens/sign_in_screen.dart';
+import 'sign_in_screen.dart';
+import 'doctor_sign_in_screen.dart';
 import 'package:flutter/material.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -139,7 +140,7 @@ class WelcomeScreen extends StatelessWidget {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const SignInScreen(isPatient: false),
+                      builder: (_) => const DoctorSignInScreen(),
                     ),
                   ),
                   borderRadius: BorderRadius.circular(18),

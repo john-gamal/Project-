@@ -4,7 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 class WaitingRoomStateData {
   final Duration remaining;
   final bool scheduled;
-  const WaitingRoomStateData({this.remaining = Duration.zero, this.scheduled = false});
+  const WaitingRoomStateData(
+      {this.remaining = Duration.zero, this.scheduled = false});
 }
 
 class WaitingRoomCubit extends Cubit<WaitingRoomStateData> {
@@ -24,11 +25,13 @@ class WaitingRoomCubit extends Cubit<WaitingRoomStateData> {
         scheduled: true,
       ));
     }
+
     tick();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
   }
 
-  @override Future<void> close() async {
+  @override
+  Future<void> close() async {
     _timer?.cancel();
     await super.close();
   }

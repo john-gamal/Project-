@@ -167,7 +167,7 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                         ),
                         const SizedBox(height: 6),
                         const Text(
-                          'Sign in to your verified doctor account',
+                          'Sign in to your doctor workspace',
                           style: TextStyle(
                             fontSize: 11,
                             color: Color(0xFF8A8A99),
@@ -342,7 +342,7 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                             ),
                             SizedBox(width: 6),
                             Text(
-                              'Doctor accounts are verified before activation',
+                              'Doctors upload credentials; review is separate from demo access',
                               style: TextStyle(
                                 fontSize: 9,
                                 color: Color(0xFF8A8A99),
@@ -361,7 +361,7 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                       context,
                       MaterialPageRoute(
                         builder: (_) =>
-                            const DoctorRegistrationScreen(startStep: 3),
+                            const DoctorRegistrationScreen(startStep: 1),
                       ),
                     ),
                     child: const Text.rich(

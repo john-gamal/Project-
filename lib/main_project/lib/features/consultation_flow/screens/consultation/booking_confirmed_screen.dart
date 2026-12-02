@@ -10,7 +10,7 @@ class BookingConfirmedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final booking=context.watch<ConsultationCubit>().state;
+    final booking = context.watch<ConsultationCubit>().state;
     return Container(
       decoration: AppDecor.background,
       child: Scaffold(
@@ -27,9 +27,11 @@ class BookingConfirmedScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text('Demo booking saved', textAlign: TextAlign.center, style: AppText.h1),
+              const Text('Demo booking saved',
+                  textAlign: TextAlign.center, style: AppText.h1),
               const SizedBox(height: 6),
-              const Text("Saved on this device only. No clinic contacted.", textAlign: TextAlign.center, style: AppText.caption),
+              const Text("Saved on this device only. No clinic contacted.",
+                  textAlign: TextAlign.center, style: AppText.caption),
               const SizedBox(height: 24),
               Card(
                 child: Column(
@@ -37,15 +39,24 @@ class BookingConfirmedScreen extends StatelessWidget {
                     ListTile(
                       leading: CircleAvatar(
                         backgroundColor: AppColors.avatarBg,
-                        child: Text(booking.initials, style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
+                        child: Text(booking.initials,
+                            style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.navy)),
                       ),
                       title: Text(booking.doctor),
                       subtitle: Text(booking.specialty),
                     ),
                     Divider(),
-                    ListTile(leading: Icon(Icons.calendar_today_outlined), title: Text(booking.visit?.date ?? 'Not scheduled')),
-                    ListTile(leading: Icon(Icons.videocam_outlined), title: Text('${booking.type} call · demo, not paid')),
-                    ListTile(leading: Icon(Icons.edit_note), title: Text('Follow-up on blood sugar levels')),
+                    ListTile(
+                        leading: Icon(Icons.calendar_today_outlined),
+                        title: Text(booking.visit?.date ?? 'Not scheduled')),
+                    ListTile(
+                        leading: Icon(Icons.videocam_outlined),
+                        title: Text('${booking.type} call · demo, not paid')),
+                    ListTile(
+                        leading: Icon(Icons.edit_note),
+                        title: Text('Follow-up on blood sugar levels')),
                   ],
                 ),
               ),
@@ -59,20 +70,22 @@ class BookingConfirmedScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 ElevatedButton.icon(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.visitDetails),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.visitDetails),
                   iconAlignment: IconAlignment.end,
                   icon: const Icon(Icons.arrow_forward),
                   label: const Text('View visit'),
                 ),
                 const SizedBox(height: 10),
-
                 OutlinedButton(
                   onPressed: () => Navigator.pushNamed(context, '/documents'),
                   child: const Text('Share documents with doctor'),
                 ),
                 TextButton(
                   onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Calendar integration is not available in this demo')),
+                    const SnackBar(
+                        content: Text(
+                            'Calendar integration is not available in this demo')),
                   ),
                   child: const Text('Add to calendar'),
                 ),

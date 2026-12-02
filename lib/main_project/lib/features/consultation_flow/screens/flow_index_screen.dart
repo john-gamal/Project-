@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-
 import '../../../core/app_routes.dart';
 import '../theme.dart';
-
 
 class FlowIndexScreen extends StatelessWidget {
   const FlowIndexScreen({super.key});

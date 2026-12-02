@@ -1,7 +1,6 @@
 import '../../bloc/consultation_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../core/app_routes.dart';
 import '../../theme.dart';
 
@@ -10,7 +9,7 @@ class DoctorProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final booking=context.watch<ConsultationCubit>().state;
+    final booking = context.watch<ConsultationCubit>().state;
     return Container(
       decoration: AppDecor.background,
       child: Scaffold(
@@ -23,13 +22,19 @@ class DoctorProfileScreen extends StatelessWidget {
               child: CircleAvatar(
                 radius: 44,
                 backgroundColor: AppColors.avatarBg,
-                child: Text(booking.initials, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.navy)),
+                child: Text(booking.initials,
+                    style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.navy)),
               ),
             ),
             const SizedBox(height: 14),
-            Text(booking.doctor, textAlign: TextAlign.center, style: AppText.h1),
+            Text(booking.doctor,
+                textAlign: TextAlign.center, style: AppText.h1),
             const SizedBox(height: 4),
-            Text(booking.specialty, textAlign: TextAlign.center, style: AppText.caption),
+            Text(booking.specialty,
+                textAlign: TextAlign.center, style: AppText.caption),
             const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.center,
@@ -37,13 +42,19 @@ class DoctorProfileScreen extends StatelessWidget {
               runSpacing: 8,
               children: [
                 Chip(
-                  avatar: const Icon(Icons.star, size: 16, color: AppColors.yellow),
-                  label: Text('4.9', style: AppText.label.copyWith(color: AppColors.yellowText)),
+                  avatar:
+                      const Icon(Icons.star, size: 16, color: AppColors.yellow),
+                  label: Text('4.9',
+                      style:
+                          AppText.label.copyWith(color: AppColors.yellowText)),
                   backgroundColor: AppColors.yellowBg,
                 ),
-                const Chip(label: Text('Arabic · English'), backgroundColor: AppColors.white),
+                const Chip(
+                    label: Text('Arabic · English'),
+                    backgroundColor: AppColors.white),
                 Chip(
-                  label: Text(booking.price, style: AppText.label.copyWith(color: AppColors.blue)),
+                  label: Text(booking.price,
+                      style: AppText.label.copyWith(color: AppColors.blue)),
                   backgroundColor: AppColors.blueBg,
                 ),
               ],
@@ -76,7 +87,8 @@ class DoctorProfileScreen extends StatelessWidget {
                   ActionChip(
                     label: Text(s),
                     backgroundColor: AppColors.white,
-                    onPressed: () => Navigator.pushNamed(context, AppRoutes.bookVisit),
+                    onPressed: () =>
+                        Navigator.pushNamed(context, AppRoutes.bookVisit),
                   ),
               ],
             ),
@@ -86,7 +98,8 @@ class DoctorProfileScreen extends StatelessWidget {
           child: Padding(
             padding: AppDecor.bottomPadding,
             child: ElevatedButton.icon(
-              onPressed: () => Navigator.pushNamed(context, AppRoutes.bookVisit),
+              onPressed: () =>
+                  Navigator.pushNamed(context, AppRoutes.bookVisit),
               iconAlignment: IconAlignment.end,
               icon: const Icon(Icons.arrow_forward),
               label: const Text('Book visit'),

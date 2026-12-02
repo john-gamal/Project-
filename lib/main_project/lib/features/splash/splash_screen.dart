@@ -32,10 +32,26 @@ class SplashScreen extends StatelessWidget {
                 height: 154,
                 fit: BoxFit.contain,
                 semanticLabel: 'MediCore',
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 154,
+                    height: 154,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE7E0F7),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      Icons.health_and_safety_rounded,
+                      size: 88,
+                      color: Color(0xFF7F69C9),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 20),
               const Text(
-                'CareValut',
+                'MediCore',
                 style: TextStyle(
                   color: Color(0xFF25223B),
                   fontSize: 34,

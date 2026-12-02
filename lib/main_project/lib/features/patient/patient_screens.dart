@@ -388,31 +388,29 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
     super.dispose();
   }
 
-  void _addMedicine() {
-    final c = TextEditingController();
-    showDialog(
+  Future<void> _addMedicine() async {
+    var value = '';
+    final result = await showDialog<String>(
         context: context,
         builder: (d) => AlertDialog(
-                title: const Text('Add medication'),
-                content: TextField(
-                    controller: c,
-                    decoration:
-                        const InputDecoration(labelText: 'Medicine and dose')),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(d),
-                      child: const Text('Cancel')),
-                  TextButton(
-                      onPressed: () {
-                        if (c.text.trim().isNotEmpty) {
-                          MedicalStore.instance.addMedication(c.text.trim());
-                          Navigator.pop(d);
-                        }
-                      },
-                      child: const Text('Add'))
-                ])).then((_) {
-      c.dispose();
-    });
+              title: const Text('Add medication'),
+              content: TextField(
+                  onChanged: (v) => value = v,
+                  decoration:
+                      const InputDecoration(labelText: 'Medicine and dose')),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(d),
+                    child: const Text('Cancel')),
+                TextButton(
+                    onPressed: () {
+                      if (value.trim().isNotEmpty)
+                        Navigator.pop(d, value.trim());
+                    },
+                    child: const Text('Add'))
+              ],
+            ));
+    if (mounted && result != null) MedicalStore.instance.addMedication(result);
   }
 
   @override

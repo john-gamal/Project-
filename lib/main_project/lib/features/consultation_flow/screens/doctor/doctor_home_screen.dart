@@ -1,7 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../data/auth_cubit.dart';
+import '../../../../data/auth_service.dart';
+import '../../../../data/doctor_workspace.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../core/app_routes.dart';
 import '../../theme.dart';
 
@@ -10,7 +11,7 @@ class DoctorHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final auth=context.watch<AuthCubit>();
+    final auth = context.watch<AuthCubit>();
     return Container(
       decoration: AppDecor.background,
       child: Scaffold(
@@ -22,131 +23,71 @@ class DoctorHomeScreen extends StatelessWidget {
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
                   backgroundColor: AppColors.avatarBg,
-                  child: Text((auth.name ?? 'Doctor').split(' ').where((x)=>x.isNotEmpty).take(2).map((x)=>x[0].toUpperCase()).join(), style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
+                  child: Text(
+                      (auth.name ?? 'Doctor')
+                          .split(' ')
+                          .where((x) => x.isNotEmpty)
+                          .take(2)
+                          .map((x) => x[0].toUpperCase())
+                          .join(),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, color: AppColors.navy)),
                 ),
                 title: Text(auth.name ?? 'Doctor'),
-                subtitle: const Text('Endocrinologist'),
+                subtitle: Text(AuthService.instance.doctorSpecialty ??
+                    'Doctor workspace · Demo'),
                 trailing: IconButton(
                   onPressed: () {},
-                  icon: const Badge(smallSize: 9, child: Icon(Icons.notifications_none)),
+                  icon: const Badge(
+                      smallSize: 9, child: Icon(Icons.notifications_none)),
                 ),
               ),
               const SizedBox(height: 8),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Today', style: AppText.h2),
-                  Text('Oct 26', style: AppText.caption),
-                ],
-              ),
-              const SizedBox(height: 10),
-              const Row(
-                children: [
-                  Expanded(
-                    child: Card(
-                      child: Padding(
-                        padding: AppDecor.cardPadding,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.calendar_today_outlined, color: AppColors.blue),
-                            SizedBox(height: 8),
-                            Text('Visits', style: AppText.caption),
-                            Text('8', style: AppText.h1),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Card(
-                      child: Padding(
-                        padding: AppDecor.cardPadding,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.schedule, color: AppColors.yellow),
-                            SizedBox(height: 8),
-                            Text('Waiting', style: AppText.caption),
-                            Text('2', style: AppText.h1),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: AppDecor.cardPadding,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text('Next consultation', style: AppText.caption),
-                      const ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        leading: CircleAvatar(
-                          backgroundColor: AppColors.lavenderBg,
-                          child: Text('NA', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.lavender)),
-                        ),
-                        title: Text('Nadeen Ayman'),
-                        subtitle: Text('Video call · 10:30 AM'),
-                      ),
-                      const SizedBox(height: 4),
-                      ElevatedButton.icon(
-                        onPressed: () => Navigator.pushNamed(context, AppRoutes.patientFile),
-                        iconAlignment: IconAlignment.end,
-                        icon: const Icon(Icons.arrow_forward),
-                        label: const Text('View patient file'),
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton(
-                        onPressed: () => Navigator.pushNamed(context, AppRoutes.videoCallDoctor),
-                        child: const Text('Start call'),
-                      ),
-                    ],
-                  ),
+              const Card(
+                child: ListTile(
+                  leading:
+                      Icon(Icons.pending_actions, color: Color(0xFF8D65C9)),
+                  title: Text('Credential review pending'),
+                  subtitle: Text(
+                      'This is a demo workspace. Uploading a certificate does not verify a doctor or activate real patient bookings.'),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('Schedule', style: AppText.h2),
-                  Text('View all', style: AppText.caption),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const CircleAvatar(
-                        backgroundColor: AppColors.blueBg,
-                        child: Icon(Icons.videocam_outlined, color: AppColors.blue),
-                      ),
-                      title: const Text('Omar Said'),
-                      subtitle: const Text('11:30 AM · Follow-up'),
-                      trailing: Chip(
-                        avatar: const Icon(Icons.schedule, size: 14, color: AppColors.yellowText),
-                        label: Text('Waiting', style: AppText.caption.copyWith(color: AppColors.yellowText)),
-                        backgroundColor: AppColors.yellowBg,
-                      ),
-                    ),
-                    const Divider(),
-                    const ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: AppColors.greenBg,
-                        child: Icon(Icons.videocam_outlined, color: AppColors.green),
-                      ),
-                      title: Text('Layla Fathy'),
-                      subtitle: Text('1:00 PM · New visit'),
-                    ),
-                  ],
-                ),
-              ),
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                const Text('Schedule', style: AppText.h2),
+                TextButton(
+                    onPressed: () =>
+                        Navigator.pushNamed(context, AppRoutes.doctorSchedule),
+                    child: const Text('View All'))
+              ]),
+              FutureBuilder<List<DoctorAppointment>>(
+                  future: DoctorWorkspace.schedule(),
+                  builder: (context, s) {
+                    if (s.hasError)
+                      return const Text('Unable to load schedule');
+                    if (!s.hasData)
+                      return const Center(child: CircularProgressIndicator());
+                    if (s.data!.isEmpty)
+                      return const Card(
+                          child: ListTile(
+                              title: Text('No upcoming appointments')));
+                    return Column(children: [
+                      for (final a in s.data!.take(3))
+                        Card(
+                            child: ListTile(
+                                title: Text(a.patient.name),
+                                subtitle: Text(
+                                    '${a.at.toString().substring(0, 16)} · ${a.followUp ? 'Follow-up' : 'Consultation'}'),
+                                onTap: () {
+                                  DoctorWorkspace.select(a.patient, at: a.at);
+                                  Navigator.pushNamed(
+                                      context, AppRoutes.patientFile);
+                                }))
+                    ]);
+                  }),
+              OutlinedButton(
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.doctorPatients),
+                  child: const Text('View patients')),
             ],
           ),
         ),
@@ -155,13 +96,33 @@ class DoctorHomeScreen extends StatelessWidget {
             padding: AppDecor.bottomPadding,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(34),
-              child: NavigationBar(onDestinationSelected: (i) {if(i==1) Navigator.pushNamed(context, AppRoutes.patientFile); if(i==2||i==3) Navigator.pushNamed(context, '/doctor/legacy-home');},
+              child: NavigationBar(
+                onDestinationSelected: (i) {
+                  if (i == 1)
+                    Navigator.pushNamed(context, AppRoutes.doctorPatients);
+                  if (i == 2)
+                    Navigator.pushNamed(context, AppRoutes.doctorSchedule);
+                  if (i == 3)
+                    Navigator.pushNamed(context, AppRoutes.doctorAccount);
+                },
                 selectedIndex: 0,
                 destinations: [
-                  NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-                  NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'Patients'),
-                  NavigationDestination(icon: Icon(Icons.calendar_today_outlined), selectedIcon: Icon(Icons.calendar_today), label: 'Schedule'),
-                  NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profile'),
+                  NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home),
+                      label: 'Home'),
+                  NavigationDestination(
+                      icon: Icon(Icons.people_outline),
+                      selectedIcon: Icon(Icons.people),
+                      label: 'Patients'),
+                  NavigationDestination(
+                      icon: Icon(Icons.calendar_today_outlined),
+                      selectedIcon: Icon(Icons.calendar_today),
+                      label: 'Schedule'),
+                  NavigationDestination(
+                      icon: Icon(Icons.person_outline),
+                      selectedIcon: Icon(Icons.person),
+                      label: 'Profile'),
                 ],
               ),
             ),

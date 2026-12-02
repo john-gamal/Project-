@@ -14,7 +14,20 @@ class BookVisitScreen extends StatefulWidget {
 }
 
 class _BookVisitScreenState extends State<BookVisitScreen> {
-  final _days = List.generate(5,(i)=>(label: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][DateTime.now().add(Duration(days:i+1)).weekday-1],n:i+1));
+  final _days = List.generate(
+      5,
+      (i) => (
+            label: [
+              'Mon',
+              'Tue',
+              'Wed',
+              'Thu',
+              'Fri',
+              'Sat',
+              'Sun'
+            ][DateTime.now().add(Duration(days: i + 1)).weekday - 1],
+            n: i + 1
+          ));
   static const _times = ['9:00', '10:00', '10:30', '12:00', '1:30', '3:00'];
 
   String get _type => context.read<BookVisitCubit>().state.type;
@@ -24,9 +37,10 @@ class _BookVisitScreenState extends State<BookVisitScreen> {
   @override
   Widget build(BuildContext context) {
     context.watch<BookVisitCubit>();
-    final booking=context.watch<ConsultationCubit>().state;
-    final date=DateTime.now().add(Duration(days:_day));
-    final dateLabel='${date.year}-${date.month.toString().padLeft(2,"0")}-${date.day.toString().padLeft(2,"0")}';
+    final booking = context.watch<ConsultationCubit>().state;
+    final date = DateTime.now().add(Duration(days: _day));
+    final dateLabel =
+        '${date.year}-${date.month.toString().padLeft(2, "0")}-${date.day.toString().padLeft(2, "0")}';
     return Container(
       decoration: AppDecor.background,
       child: Scaffold(
@@ -38,11 +52,15 @@ class _BookVisitScreenState extends State<BookVisitScreen> {
               child: ListTile(
                 leading: CircleAvatar(
                   backgroundColor: AppColors.avatarBg,
-                  child: Text(booking.initials, style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.navy)),
+                  child: Text(booking.initials,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, color: AppColors.navy)),
                 ),
                 title: Text(booking.doctor),
                 subtitle: Text('${booking.specialty} · ${booking.price}'),
-                trailing: TextButton(onPressed: () => Navigator.pop(context), child: const Text('Change')),
+                trailing: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Change')),
               ),
             ),
             const SizedBox(height: 20),
@@ -51,11 +69,18 @@ class _BookVisitScreenState extends State<BookVisitScreen> {
             SegmentedButton<String>(
               showSelectedIcon: false,
               segments: const [
-                ButtonSegment(value: 'video', icon: Icon(Icons.videocam_outlined), label: Text('Video call')),
-                ButtonSegment(value: 'audio', icon: Icon(Icons.call_outlined), label: Text('Audio call')),
+                ButtonSegment(
+                    value: 'video',
+                    icon: Icon(Icons.videocam_outlined),
+                    label: Text('Video call')),
+                ButtonSegment(
+                    value: 'audio',
+                    icon: Icon(Icons.call_outlined),
+                    label: Text('Audio call')),
               ],
               selected: {_type},
-              onSelectionChanged: (s) => context.read<BookVisitCubit>().setType(s.first),
+              onSelectionChanged: (s) =>
+                  context.read<BookVisitCubit>().setType(s.first),
             ),
             const SizedBox(height: 20),
             const Text('Next available days', style: AppText.section),
@@ -67,15 +92,26 @@ class _BookVisitScreenState extends State<BookVisitScreen> {
                 for (final d in _days)
                   ChoiceChip(
                     selected: _day == d.n,
-                    onSelected: (_) => context.read<BookVisitCubit>().setDay(d.n),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    onSelected: (_) =>
+                        context.read<BookVisitCubit>().setDay(d.n),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16)),
                     backgroundColor: AppColors.white,
                     label: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 6, horizontal: 4),
                       child: Column(
                         children: [
-                          Text(d.label, style: AppText.caption.copyWith(color: _day == d.n ? AppColors.placeholder : AppColors.textSecondary)),
-                          Text('${DateTime.now().add(Duration(days:d.n)).day}', style: AppText.h2.copyWith(color: _day == d.n ? AppColors.white : AppColors.textPrimary)),
+                          Text(d.label,
+                              style: AppText.caption.copyWith(
+                                  color: _day == d.n
+                                      ? AppColors.placeholder
+                                      : AppColors.textSecondary)),
+                          Text('${DateTime.now().add(Duration(days: d.n)).day}',
+                              style: AppText.h2.copyWith(
+                                  color: _day == d.n
+                                      ? AppColors.white
+                                      : AppColors.textPrimary)),
                         ],
                       ),
                     ),
@@ -92,9 +128,14 @@ class _BookVisitScreenState extends State<BookVisitScreen> {
                 for (final t in _times)
                   ChoiceChip(
                     selected: _time == t,
-                    onSelected: (_) => context.read<BookVisitCubit>().setTime(t),
+                    onSelected: (_) =>
+                        context.read<BookVisitCubit>().setTime(t),
                     backgroundColor: AppColors.white,
-                    label: Text(t, style: AppText.label.copyWith(color: _time == t ? AppColors.white : AppColors.textPrimary)),
+                    label: Text(t,
+                        style: AppText.label.copyWith(
+                            color: _time == t
+                                ? AppColors.white
+                                : AppColors.textPrimary)),
                   ),
               ],
             ),
@@ -104,7 +145,8 @@ class _BookVisitScreenState extends State<BookVisitScreen> {
             const TextField(
               decoration: InputDecoration(
                 hintText: 'Follow-up on blood sugar levels',
-                prefixIcon: Icon(Icons.edit_outlined, color: AppColors.placeholder),
+                prefixIcon:
+                    Icon(Icons.edit_outlined, color: AppColors.placeholder),
               ),
             ),
             const SizedBox(height: 20),
@@ -138,7 +180,13 @@ class _BookVisitScreenState extends State<BookVisitScreen> {
           child: Padding(
             padding: AppDecor.bottomPadding,
             child: ElevatedButton.icon(
-              onPressed: () {context.read<ConsultationCubit>().book("$dateLabel $_time",_type); Navigator.pushReplacementNamed(context, AppRoutes.bookingConfirmed);},
+              onPressed: () {
+                context
+                    .read<ConsultationCubit>()
+                    .book("$dateLabel $_time", _type);
+                Navigator.pushReplacementNamed(
+                    context, AppRoutes.bookingConfirmed);
+              },
               iconAlignment: IconAlignment.end,
               icon: const Icon(Icons.arrow_forward),
               label: const Text('Confirm booking'),

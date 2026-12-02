@@ -285,7 +285,7 @@ class VerificationStatusScreen extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                       builder: (_) =>
-                          const DoctorRegistrationScreen(startStep: 3),
+                          const DoctorRegistrationScreen(startStep: 1),
                     ),
                   ),
                   borderRadius: BorderRadius.circular(30),

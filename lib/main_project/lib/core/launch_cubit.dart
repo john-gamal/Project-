@@ -1,12 +1,20 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../data/auth_cubit.dart';
+import '../data/auth_service.dart';
 
-enum LaunchDestination { loading, welcome, quickUnlock, doctor, patient }
+enum LaunchDestination {
+  loading,
+  welcome,
+  quickUnlock,
+  doctor,
+  doctorWaiting,
+  patient
+}
 
 class LaunchCubit extends Cubit<LaunchDestination> {
   LaunchCubit(
     this._auth, {
-    this.minimumSplashDuration = const Duration(seconds: 5),
+    this.minimumSplashDuration = const Duration(seconds: 4),
   }) : super(LaunchDestination.loading);
 
   final AuthCubit _auth;
@@ -19,14 +27,7 @@ class LaunchCubit extends Cubit<LaunchDestination> {
     try {
       final restored = await _auth.restore();
       if (restored) {
-        final biometric = await _auth.biometricEnabled;
-        if (biometric) {
-          destination = LaunchDestination.quickUnlock;
-        } else {
-          destination = _auth.role == 'doctor'
-              ? LaunchDestination.doctor
-              : LaunchDestination.patient;
-        }
+        destination = LaunchDestination.quickUnlock;
       }
     } catch (_) {
       destination = LaunchDestination.welcome;

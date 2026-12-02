@@ -1,8 +1,6 @@
 import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
-import 'sign_in_screen.dart';
-import 'doctor_sign_in_screen.dart';
 import '../data/auth_cubit.dart';
 
 class QuickUnlockScreen extends StatefulWidget {
@@ -24,8 +22,14 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
     super.dispose();
   }
 
-  Future<void> authenticate() async {
-    final success = await context.read<AuthCubit>().authenticateBiometric();
+  bool _authenticating = false;
+  Future<void> authenticate({bool deviceCredential = false}) async {
+    if (_authenticating) return;
+    _authenticating = true;
+    final success = await context
+        .read<AuthCubit>()
+        .authenticateBiometric(allowDeviceCredential: deviceCredential);
+    _authenticating = false;
     if (!mounted) return;
     _ui.change({
       'failed': !success,
@@ -189,7 +193,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                           ),
                           const SizedBox(height: 10),
                           InkWell(
-                            onTap: authenticate,
+                            onTap: () => authenticate(),
                             borderRadius: BorderRadius.circular(30),
                             child: Container(
                               height: 52,
@@ -229,17 +233,9 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                           const SizedBox(height: 14),
                           Center(
                             child: GestureDetector(
-                              onTap: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (_) =>
-                                        context.read<AuthCubit>().role ==
-                                                'doctor'
-                                            ? const DoctorSignInScreen()
-                                            : const SignInScreen()),
-                              ),
+                              onTap: () => authenticate(deviceCredential: true),
                               child: const Text(
-                                'Use password instead',
+                                'Use device PIN / password instead',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: Color(0xFF2F5BD3),
@@ -253,6 +249,15 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                     ),
                   ),
                 ),
+                TextButton(
+                    onPressed: () async {
+                      if (_authenticating) return;
+                      await context.read<AuthCubit>().signOut();
+                      if (context.mounted)
+                        Navigator.pushNamedAndRemoveUntil(
+                            context, '/', (_) => false);
+                    },
+                    child: const Text('Sign out / switch account')),
                 const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

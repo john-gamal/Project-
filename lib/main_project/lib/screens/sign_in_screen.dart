@@ -2,6 +2,7 @@ import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'create_account_screen.dart';
+import 'doctor_registration_screen.dart';
 import 'forgot_password_screen.dart';
 import '../features/patient/patient_screens.dart';
 import '../data/auth_cubit.dart';
@@ -40,11 +41,13 @@ class _SignInScreenState extends State<SignInScreen> {
 
   Future<void> signIn() async {
     final ok = await context.read<AuthCubit>().signIn(
-        emailController.text.trim(), passwordController.text, 'patient');
+        emailController.text.trim(),
+        passwordController.text,
+        widget.isPatient ? 'patient' : 'doctor');
     if (!mounted) return;
     if (ok) {
-      Navigator.of(context)
-          .pushNamedAndRemoveUntil('/patient/home', (_) => false);
+      Navigator.of(context).pushNamedAndRemoveUntil(
+          widget.isPatient ? '/patient/home' : '/doctor/home', (_) => false);
       return;
     }
     _ui.change(
@@ -355,7 +358,9 @@ class _SignInScreenState extends State<SignInScreen> {
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (_) => const CreateAccountScreen()),
+                          builder: (_) => widget.isPatient
+                              ? const CreateAccountScreen()
+                              : const DoctorRegistrationScreen(startStep: 1)),
                     ),
                     child: const Text.rich(
                       TextSpan(
