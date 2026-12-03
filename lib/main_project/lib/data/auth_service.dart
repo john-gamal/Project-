@@ -41,21 +41,43 @@ class AuthService {
   }
 
   // FIREBASE: list accounts of one role from Firestore (used by Choose doctor)
+
   Future<List<Map<String, dynamic>>> localAccounts(String role) async {
     try {
       final q =
           await _db.collection('users').where('role', isEqualTo: role).get();
-      return q.docs
-          .map((d) => <String, dynamic>{
-                'email': d.data()['email'],
-                'name': d.data()['name'],
-                'specialty': d.data()['specialty']
-              })
-          .toList();
-    } catch (_) {
-      return []; // e.g. a patient list is not readable by other users
+
+      return q.docs.map((d) {
+        final data = d.data();
+
+        return <String, dynamic>{
+          'uid': d.id,
+          'email': data['email'],
+          'name': data['name'],
+          'specialty': data['specialty'],
+        };
+      }).toList();
+    } catch (e) {
+      print('Error loading accounts: $e');
+      return [];
     }
   }
+
+  // Future<List<Map<String, dynamic>>> localAccounts(String role) async {
+  //   try {
+  //     final q =
+  //         await _db.collection('users').where('role', isEqualTo: role).get();
+  //     return q.docs
+  //         .map((d) => <String, dynamic>{
+  //               'email': d.data()['email'],
+  //               'name': d.data()['name'],
+  //               'specialty': d.data()['specialty']
+  //             })
+  //         .toList();
+  //   } catch (_) {
+  //     return []; // e.g. a patient list is not readable by other users
+  //   }
+  // }
 
   Future<String?> register(
       {required String email,
