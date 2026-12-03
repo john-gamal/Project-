@@ -1,7 +1,7 @@
-import 'dart:convert';
 import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart'; // FIREBASE
+import 'package:firebase_auth/firebase_auth.dart'; // FIREBASE
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class MedicalDocument {
   MedicalDocument(this.title, this.category, this.date,
@@ -108,10 +108,18 @@ class MedicalStore extends Cubit<MedicalState> {
   final medications = <String>[];
   final accessDoctors = <String>[];
   final visits = <MedicalVisit>[];
+  // FIREBASE: the patient's file lives in Firestore at patients/{uid}
+  DocumentReference<Map<String, dynamic>>? get _doc {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    return uid == null
+        ? null
+        : FirebaseFirestore.instance.collection('patients').doc(uid);
+  }
+
   Future<void> loadFor(String email, {String? name}) async {
     _account = email.trim().toLowerCase();
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('medical_${_account!}');
+    final snap = await _doc?.get(); // FIREBASE (was SharedPreferences)
+    final raw = snap?.data();
     documents.clear();
     allergies.clear();
     conditions.clear();
@@ -125,7 +133,7 @@ class MedicalStore extends Cubit<MedicalState> {
     height = 165;
     weight = 65;
     if (raw != null) {
-      final m = jsonDecode(raw) as Map<String, dynamic>;
+      final m = raw; // FIREBASE
       patientName = m['name'] ?? patientName;
       phone = m['phone'] ?? '';
       birthDate = m['birthDate'] ?? '';
@@ -171,9 +179,8 @@ class MedicalStore extends Cubit<MedicalState> {
   }
 
   Future<void> _persist() async {
-    if (_account == null) return;
-    final key = 'medical_${_account!}';
-    final snapshot = jsonEncode({
+    if (_account == null || _doc == null) return;
+    final snapshot = {
       'name': patientName,
       'phone': phone,
       'birthDate': birthDate,
@@ -186,9 +193,8 @@ class MedicalStore extends Cubit<MedicalState> {
       'medications': medications,
       'accessDoctors': accessDoctors,
       'visits': visits.map((e) => e.toJson()).toList()
-    });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(key, snapshot);
+    };
+    await _doc!.set(snapshot); // FIREBASE (was SharedPreferences)
   }
 
   void addDocument(String title, {String category = 'Document', String? path}) {

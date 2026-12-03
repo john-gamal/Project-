@@ -1,6 +1,6 @@
-import 'dart:convert';
+import 'package:cloud_firestore/cloud_firestore.dart'; // FIREBASE
+import 'package:firebase_auth/firebase_auth.dart'; // FIREBASE
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class EmergencyContact {
   final String name;
@@ -47,18 +47,30 @@ class EmergencyCardStore extends Cubit<EmergencyCardState> {
   String get lastUpdated => state.lastUpdated;
   List<EmergencyContact> get contacts => state.contacts;
 
+  // FIREBASE: patients/{uid}/emergency/card
+  DocumentReference<Map<String, dynamic>>? get _ref {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    return uid == null
+        ? null
+        : FirebaseFirestore.instance
+            .collection('patients')
+            .doc(uid)
+            .collection('emergency')
+            .doc('card');
+  }
+
   Future<void> loadFor(String email) async {
     final account = email.trim().toLowerCase();
     _account = account;
-    final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('emergency_$account');
+    final snap = await _ref?.get(); // FIREBASE (was SharedPreferences)
+    final raw = snap?.data();
     if (_account != account) return;
     if (raw == null) {
       emit(const EmergencyCardState());
       return;
     }
     try {
-      final value = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      final value = raw; // FIREBASE
       final contactData = (value['contacts'] as List?) ?? const [];
       emit(EmergencyCardState(
         bloodType: (value['bloodType'] ?? 'Not set').toString(),
@@ -89,14 +101,13 @@ class EmergencyCardStore extends Cubit<EmergencyCardState> {
     emit(next);
     final account = _account;
     if (account == null) return;
-    final payload = jsonEncode({
+    final payload = {
       'bloodType': next.bloodType,
       'showOnLockScreen': next.showOnLockScreen,
       'lastUpdated': next.lastUpdated,
       'contacts': next.contacts.map((contact) => contact.toJson()).toList(),
-    });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('emergency_$account', payload);
+    };
+    await _ref?.set(payload); // FIREBASE (was SharedPreferences)
   }
 
   void clearSession() {

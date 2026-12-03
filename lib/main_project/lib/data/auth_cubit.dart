@@ -84,6 +84,10 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  // FIREBASE: send the reset-password email
+  Future<String?> sendPasswordReset(String email) =>
+      _service.sendPasswordReset(email);
+
   Future<void> signOut() async {
     await _service.signOut();
     emit(const AuthState());

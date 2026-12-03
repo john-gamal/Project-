@@ -1,6 +1,5 @@
-import 'dart:convert';
-import 'dart:math';
-import 'package:crypto/crypto.dart';
+import 'package:cloud_firestore/cloud_firestore.dart'; // FIREBASE
+import 'package:firebase_auth/firebase_auth.dart'; // FIREBASE
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 import 'medical_store.dart';
@@ -31,28 +30,33 @@ class AuthService {
     return remaining <= 0 ? 0 : (remaining / 1000).ceil();
   }
 
-  Future<Map<String, dynamic>?> _account(String email) async {
-    final json =
-        await _secure.read(key: 'account_${email.trim().toLowerCase()}');
-    return json == null ? null : Map<String, dynamic>.from(jsonDecode(json));
+  // FIREBASE: shortcuts to Firebase Auth and Firestore
+  FirebaseAuth get _auth => FirebaseAuth.instance;
+  FirebaseFirestore get _db => FirebaseFirestore.instance;
+
+  // FIREBASE: user profile (role, name...) is stored at users/{uid}
+  Future<Map<String, dynamic>?> _profile(String uid) async {
+    final snap = await _db.collection('users').doc(uid).get();
+    return snap.data();
   }
 
+  // FIREBASE: list accounts of one role from Firestore (used by Choose doctor)
   Future<List<Map<String, dynamic>>> localAccounts(String role) async {
-    final entries = await _secure.readAll();
-    return entries.entries
-        .where((e) => e.key.startsWith('account_'))
-        .map((e) => Map<String, dynamic>.from(jsonDecode(e.value)))
-        .where((a) => a['role'] == role)
-        .map((a) => <String, dynamic>{
-              'email': a['email'],
-              'name': a['name'],
-              'specialty': a['specialty']
-            })
-        .toList();
+    try {
+      final q =
+          await _db.collection('users').where('role', isEqualTo: role).get();
+      return q.docs
+          .map((d) => <String, dynamic>{
+                'email': d.data()['email'],
+                'name': d.data()['name'],
+                'specialty': d.data()['specialty']
+              })
+          .toList();
+    } catch (_) {
+      return []; // e.g. a patient list is not readable by other users
+    }
   }
 
-  String _hash(String password, String salt) =>
-      sha256.convert(utf8.encode('$salt:$password')).toString();
   Future<String?> register(
       {required String email,
       required String password,
@@ -63,8 +67,6 @@ class AuthService {
       String? proofPath,
       String? proofName}) async {
     final id = email.trim().toLowerCase();
-    if (await _account(id) != null)
-      return 'An account with this email already exists.';
     if (role == 'doctor' &&
         ((license?.trim().isEmpty ?? true) ||
             (specialty?.trim().isEmpty ?? true) ||
@@ -72,57 +74,85 @@ class AuthService {
       return 'Doctors must submit a license number and certificate (PDF or image).';
     }
     if (role != 'doctor' && role != 'patient') return 'Invalid account role.';
-    final rand = Random.secure();
-    final salt = List.generate(
-        24, (_) => rand.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
-    await _secure.write(
-        key: 'account_$id',
-        value: jsonEncode({
-          'email': id,
-          'name': name,
-          'role': role,
-          'salt': salt,
-          'hash': _hash(password, salt),
-          'specialty': specialty,
-          'license': license,
-          'licenseProofPath': proofPath,
-          'licenseProofName': proofName,
-          'licenseReviewStatus': role == 'doctor' ? 'pending_review' : null,
-          'doctorDemoReadyAt': role == 'doctor'
-              ? DateTime.now()
-                  .toUtc()
-                  .add(const Duration(seconds: 60))
-                  .toIso8601String()
-              : null
-        }));
-    await _start(id, role, name);
+
+    // FIREBASE: create the account in Firebase Authentication
+    UserCredential cred;
+    try {
+      cred = await _auth.createUserWithEmailAndPassword(
+          email: id, password: password);
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'email-already-in-use') {
+        return 'An account with this email already exists.';
+      }
+      return e.message ?? 'Could not create the account.';
+    }
+
+    // FIREBASE: save the profile in Firestore (users/{uid})
+    final profile = {
+      'email': id,
+      'name': name,
+      'role': role,
+      'specialty': specialty,
+      'license': license,
+      'licenseProofPath': proofPath,
+      'licenseProofName': proofName,
+      'licenseReviewStatus': role == 'doctor' ? 'pending_review' : null,
+      'doctorDemoReadyAt': role == 'doctor'
+          ? DateTime.now()
+              .toUtc()
+              .add(const Duration(seconds: 60))
+              .toIso8601String()
+          : null
+    };
+    try {
+      await _db.collection('users').doc(cred.user!.uid).set(profile);
+    } catch (e) {
+      await cred.user!.delete(); // do not leave an account without a profile
+      return 'Could not save your profile: $e';
+    }
+    await _start(profile);
     return null;
   }
 
   Future<bool> signIn(
       String email, String password, String expectedRole) async {
-    final account = await _account(email);
-    if (account == null ||
-        account['role'] != expectedRole ||
-        account['hash'] != _hash(password, account['salt'])) return false;
-    await _start(account['email'], account['role'], account['name']);
-    return true;
+    try {
+      // FIREBASE: sign in with Firebase Authentication
+      final cred = await _auth.signInWithEmailAndPassword(
+          email: email.trim().toLowerCase(), password: password);
+      final profile = await _profile(cred.user!.uid);
+      if (profile == null || profile['role'] != expectedRole) {
+        await _auth.signOut();
+        return false;
+      }
+      await _start(profile);
+      return true;
+    } on FirebaseAuthException {
+      return false;
+    }
   }
 
-  Future<void> _start(
-    String email,
-    String role,
-    String name,
-  ) async {
+  // FIREBASE: forgot password email. Returns null on success.
+  Future<String?> sendPasswordReset(String email) async {
+    try {
+      await _auth.sendPasswordResetEmail(email: email.trim().toLowerCase());
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.message ?? 'Could not send the reset email.';
+    }
+  }
+
+  Future<void> _start(Map<String, dynamic> account) async {
+    final email = account['email'] as String;
+    final role = account['role'] as String;
+    final name = account['name'] as String;
     DoctorWorkspace.selected = null;
     DoctorWorkspace.visitDate = null;
     this.email = email;
     this.role = role;
     this.name = name;
 
-    final account = await _account(email);
-
-    if (role == 'doctor' && account != null) {
+    if (role == 'doctor') {
       doctorSpecialty = account['specialty'] as String?;
       doctorLicenseNumber = account['license'] as String?;
       doctorProofName = account['licenseProofName'] as String?;
@@ -138,11 +168,6 @@ class AuthService {
       doctorProofName = null;
       _doctorDemoReadyAt = null;
     }
-
-    await _secure.write(
-      key: 'active_user',
-      value: email,
-    );
 
     await CallMediaCubit.instance.loadFor(email);
 
@@ -160,12 +185,13 @@ class AuthService {
     }
   }
 
+  // FIREBASE: Firebase keeps the user signed in; we just reload the profile
   Future<bool> restore() async {
-    final id = await _secure.read(key: 'active_user');
-    if (id == null) return false;
-    final account = await _account(id);
-    if (account == null) return false;
-    await _start(id, account['role'], account['name']);
+    final user = await _auth.authStateChanges().first;
+    if (user == null) return false;
+    final profile = await _profile(user.uid);
+    if (profile == null) return false;
+    await _start(profile);
     return true;
   }
 
@@ -182,7 +208,7 @@ class AuthService {
     EmergencyCardStore.instance.clearSession();
     AssistantChatCubit.instance.clearSession();
     await CallMediaCubit.instance.endSession();
-    await _secure.delete(key: 'active_user');
+    await _auth.signOut(); // FIREBASE
   }
 
   String biometricError = '';
@@ -263,15 +289,17 @@ class AuthService {
           'Enable biometric unlock from Profile after password sign in.';
       return false;
     }
-    final account = await _account(remembered);
-    if (account == null || account['role'] != expectedRole) {
-      biometricError =
-          'No saved $expectedRole biometric account. Use password sign in.';
+    // FIREBASE: biometrics unlock the Firebase session that is still signed in
+    final user = _auth.currentUser;
+    final profile = user == null ? null : await _profile(user.uid);
+    if (profile == null ||
+        profile['role'] != expectedRole ||
+        profile['email'] != remembered) {
+      biometricError = 'Please sign in with your password first.';
       return false;
     }
     if (!await authenticateBiometric()) return false;
-    await _start(account['email'] as String, account['role'] as String,
-        account['name'] as String);
+    await _start(profile);
     return true;
   }
 }
