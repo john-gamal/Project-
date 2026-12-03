@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/screen_state_cubit.dart';
+import '../data/auth_cubit.dart'; // FIREBASE
 import 'package:project/screens/chek_email_screen.dart';
 import 'package:flutter/material.dart';
 
@@ -22,13 +23,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     super.dispose();
   }
 
-  void sendResetLink() {
+  Future<void> sendResetLink() async {
     final email = emailController.text.trim();
     if (!email.contains('@') || !email.contains('.')) {
       _ui.set('error', 'Please enter a valid email.');
       return;
     }
     _ui.set('error', null);
+
+    // FIREBASE: Firebase sends the reset email
+    final failure = await context.read<AuthCubit>().sendPasswordReset(email);
+    if (!mounted) return;
+    if (failure != null) {
+      _ui.set('error', failure);
+      return;
+    }
 
     Navigator.push(
       context,
