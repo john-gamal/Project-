@@ -1,7 +1,10 @@
 import 'dart:convert';
+import 'package:project/data/appointments_repo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'auth_service.dart';
 import 'medical_store.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class DoctorPatient {
   final String id, name;
@@ -17,37 +20,78 @@ class DoctorPatient {
 }
 
 class DoctorAppointment {
-  final DoctorPatient patient;
+  final String id, patientId, patientName, mode;
   final DateTime at;
-  final String mode;
   final bool followUp;
-  const DoctorAppointment(this.patient, this.at, this.mode,
+  const DoctorAppointment(
+      this.id, this.patientId, this.patientName, this.at, this.mode,
       {this.followUp = false});
+  String get initials => patientName
+      .split(RegExp(r'\s+'))
+      .where((s) => s.isNotEmpty)
+      .take(2)
+      .map((s) => s[0].toUpperCase())
+      .join();
 }
 
 class DoctorWorkspace {
   static DoctorPatient? selected;
   static DateTime? visitDate;
-  static bool matches(MedicalVisit v) {
-    final auth = AuthService.instance;
-    return auth.email != null && v.doctorId == auth.email;
+  static String? appointmentId;
+  static Map<String, String> draft = {};
+  static final _db = FirebaseFirestore.instance;
+
+  static String get _uid {
+    final u = FirebaseAuth.instance.currentUser?.uid;
+    if (u == null) throw StateError('Doctor is not logged in');
+    return u;
   }
 
   static Future<List<DoctorPatient>> patients() async {
-    final prefs = await SharedPreferences.getInstance();
+    final doctorUid = FirebaseAuth.instance.currentUser?.uid;
+
+    if (doctorUid == null) return <DoctorPatient>[];
+
+    final consentSnapshot = await FirebaseFirestore.instance
+        .collection('patient_consents')
+        .where('doctorUid', isEqualTo: doctorUid)
+        .where('status', isEqualTo: 'active')
+        .get();
+
     final result = <DoctorPatient>[];
-    for (final account in await AuthService.instance.localAccounts('patient')) {
-      final id = account['email'] as String;
-      final raw = prefs.getString('medical_$id');
-      if (raw == null) continue;
-      final record = Map<String, dynamic>.from(jsonDecode(raw));
-      final visits = (record['visits'] as List? ?? [])
-          .map((v) => MedicalVisit.fromJson(Map<String, dynamic>.from(v)));
-      if (visits.any(matches))
-        result.add(DoctorPatient(id,
-            record['name'] as String? ?? account['name'] as String, record));
+
+    for (final consent in consentSnapshot.docs) {
+      final data = consent.data();
+      final patientUid = data['patientUid'] as String?;
+
+      if (patientUid == null) continue;
+
+      final expiresAt = data['expiresAt'] as Timestamp?;
+
+      if (expiresAt == null || !expiresAt.toDate().isAfter(DateTime.now())) {
+        continue;
+      }
+
+      final patientSnapshot = await FirebaseFirestore.instance
+          .collection('patients')
+          .doc(patientUid)
+          .get();
+
+      if (!patientSnapshot.exists) continue;
+
+      final record = patientSnapshot.data()!;
+
+      result.add(
+        DoctorPatient(
+          patientUid,
+          record['name']?.toString() ?? 'Patient',
+          record,
+        ),
+      );
     }
+
     result.sort((a, b) => a.name.compareTo(b.name));
+
     return result;
   }
 
@@ -64,41 +108,100 @@ class DoctorWorkspace {
     return DateTime.tryParse(value);
   }
 
-  static Future<List<DoctorAppointment>> schedule() async {
-    final result = <DoctorAppointment>[];
-    for (final p in await patients()) {
-      for (final raw in p.record['visits'] as List? ?? []) {
-        final v = MedicalVisit.fromJson(Map<String, dynamic>.from(raw));
-        final at = parse(v.date);
-        if (matches(v) && v.upcoming && at != null)
-          result.add(DoctorAppointment(p, at, v.type, followUp: v.followUp));
-      }
+  static Future<DoctorPatient> loadPatient(
+      String id, String fallbackName) async {
+    try {
+      final s = await _db.doc('patients/$id').get();
+      return DoctorPatient(
+          id, (s.data()?['name'] as String?) ?? fallbackName, s.data() ?? {});
+    } on FirebaseException {
+      return DoctorPatient(id, fallbackName, const {}); // مفيش موافقة
     }
-    final now = DateTime.now();
-    result.removeWhere((a) => a.at.isBefore(now));
-    result.sort((a, b) => a.at.compareTo(b.at));
-    return result;
   }
 
-  static void select(DoctorPatient p, {DateTime? at}) {
+  static Future<List<DoctorAppointment>> schedule() async {
+    final q = await _db
+        .collection('appointments')
+        .where('doctorId', isEqualTo: _uid)
+        .get();
+    final cutoff = DateTime.now().subtract(const Duration(hours: 1));
+    final list = <DoctorAppointment>[];
+    for (final d in q.docs) {
+      final m = d.data();
+      final at = (m['startAt'] as Timestamp).toDate();
+      if (m['status'] != 'upcoming' || at.isBefore(cutoff)) continue;
+      list.add(DoctorAppointment(d.id, m['patientId'],
+          m['patientName'] ?? 'Patient', at, m['type'] ?? 'video',
+          followUp: m['followUp'] == true));
+    }
+    return list..sort((a, b) => a.at.compareTo(b.at));
+  }
+
+  static void select(DoctorPatient p, {DateTime? at, String? appointmentId}) {
     selected = p;
     visitDate = at;
+    DoctorWorkspace.appointmentId = appointmentId;
+    draft = {};
+  }
+
+  static Future<String?> nextAppointmentId(String patientId) async {
+    final q = await _db
+        .collection('appointments')
+        .where('doctorId', isEqualTo: _uid)
+        .where('patientId', isEqualTo: patientId)
+        .get();
+    final l = q.docs.where((d) => d['status'] == 'upcoming').toList()
+      ..sort((a, b) =>
+          (a['startAt'] as Timestamp).compareTo(b['startAt'] as Timestamp));
+    return l.isEmpty ? null : l.first.id;
+  }
+
+  static Future<void> markInProgress(String id) =>
+      _db.doc('appointments/$id').update({'status': 'in_progress'});
+
+  static Future<void> saveReport(Map<String, dynamic> rx) async {
+    final id = appointmentId;
+    if (id == null) throw StateError('No appointment selected');
+    await _db.doc('appointments/$id').update({
+      'status': 'completed',
+      'report': {
+        'chiefComplaint': draft['chief'] ?? '',
+        'diagnosis': draft['diagnosis'] ?? '',
+        'notes': draft['notes'] ?? '',
+        'prescription': rx,
+        'doctorName': AuthService.instance.name,
+        'signedAt': FieldValue.serverTimestamp(),
+      },
+    });
   }
 
   static Future<void> followUp(DateTime at, String mode) async {
     final p = selected;
+    if (p == null) throw StateError('Select a patient first');
     final auth = AuthService.instance;
-    if (p == null || auth.email == null)
-      throw StateError('Select a patient first');
-    final prefs = await SharedPreferences.getInstance();
-    final key = 'medical_${p.id}';
-    final data = Map<String, dynamic>.from(jsonDecode(prefs.getString(key)!));
-    final visits = List<dynamic>.from(data['visits'] ?? []);
-    visits.add(MedicalVisit(auth.name ?? 'Doctor', auth.doctorSpecialty ?? '',
-            at.toIso8601String(),
-            upcoming: true, type: mode, doctorId: auth.email, followUp: true)
-        .toJson());
-    data['visits'] = visits;
-    await prefs.setString(key, jsonEncode(data));
+    final ref = _db.collection('appointments').doc();
+    final slot = _db.doc('bookedSlots/${AppointmentsRepo.slotKey(_uid, at)}');
+    await _db.runTransaction((tx) async {
+      if ((await tx.get(slot)).exists)
+        throw StateError('That time is already booked');
+      tx.set(slot, {
+        'doctorId': _uid,
+        'startAt': Timestamp.fromDate(at),
+        'appointmentId': ref.id
+      });
+      tx.set(ref, {
+        'patientId': p.id,
+        'patientName': p.name,
+        'doctorId': _uid,
+        'doctorName': auth.name,
+        'specialty': auth.doctorSpecialty ?? '',
+        'startAt': Timestamp.fromDate(at),
+        'type': mode,
+        'status': 'upcoming',
+        'followUp': true,
+        'reason': 'Follow-up',
+        'createdAt': FieldValue.serverTimestamp()
+      });
+    });
   }
 }

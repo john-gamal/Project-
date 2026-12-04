@@ -3,9 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import '../data/auth_cubit.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:path_provider/path_provider.dart';
+import 'dart:convert';
 import 'package:path/path.dart' as path;
-import 'dart:io';
 
 class DoctorRegistrationScreen extends StatefulWidget {
   const DoctorRegistrationScreen({super.key, this.startStep = 1});
@@ -27,6 +26,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
     'busy': false,
     'error': null
   });
+  static const _maxProofBytes = 700 * 1024;
   int get step => _ui.read<int>('step');
   bool get agreed => _ui.read<bool>('agreed');
   String? get specialty => _ui.read<String?>('specialty');
@@ -85,7 +85,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Choose a PDF document or a photo (up to 10 MB).',
+              'Choose PDF from Files or photo from Gallery (max 500 KB).',
               style: TextStyle(fontSize: 13, color: Colors.black54),
             ),
             const SizedBox(height: 12),
@@ -130,11 +130,12 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
         );
         return;
       }
-
       final length = await selected.length();
+
       if (!mounted) return;
-      if (length != null && length > 10 * 1024 * 1024) {
-        _ui.set('error', 'Certificate must be smaller than 10 MB.');
+
+      if (length != null && length > _maxProofBytes) {
+        _ui.set('error', 'Certificate must be smaller than 700 KB.');
         return;
       }
 
@@ -146,26 +147,26 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
     }
   }
 
-  Future<String> saveProof(PlatformFile file) async {
-    final bytes = await file.readAsBytes();
-    if (bytes.isEmpty || bytes.length > 10 * 1024 * 1024) {
-      throw StateError(
-          'Certificate must be a non-empty PDF or image, max 10 MB.');
-    }
-    final ext = path.extension(file.name).toLowerCase();
-    if (!{'.pdf', '.jpg', '.jpeg', '.png'}.contains(ext)) {
-      throw StateError('Only PDF, JPG and PNG certificates are supported.');
-    }
-    final dir = Directory(path.join(
-      (await getApplicationSupportDirectory()).path,
-      'doctor_credentials',
-    ));
-    await dir.create(recursive: true);
-    final safeName = 'certificate_${DateTime.now().microsecondsSinceEpoch}$ext';
-    final localFile = File(path.join(dir.path, safeName));
-    await localFile.writeAsBytes(bytes, flush: true);
-    return localFile.path;
-  }
+  // Future<String> saveProof(PlatformFile file) async {
+  //   final bytes = await file.readAsBytes();
+  //   if (bytes.isEmpty || bytes.length > 10 * 1024 * 1024) {
+  //     throw StateError(
+  //         'Certificate must be a non-empty PDF or image, max 10 MB.');
+  //   }
+  //   final ext = path.extension(file.name).toLowerCase();
+  //   if (!{'.pdf', '.jpg', '.jpeg', '.png'}.contains(ext)) {
+  //     throw StateError('Only PDF, JPG and PNG certificates are supported.');
+  //   }
+  //   final dir = Directory(path.join(
+  //     (await getApplicationSupportDirectory()).path,
+  //     'doctor_credentials',
+  //   ));
+  //   await dir.create(recursive: true);
+  //   final safeName = 'certificate_${DateTime.now().microsecondsSinceEpoch}$ext';
+  //   final localFile = File(path.join(dir.path, safeName));
+  //   await localFile.writeAsBytes(bytes, flush: true);
+  //   return localFile.path;
+  // }
 
   Future<void> next() async {
     if (busy) return;
@@ -209,10 +210,18 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
       _ui.set('step', step + 1);
     } else {
       _ui.set('busy', true);
-      String? savedPath;
+      final proofBytes = await selectedProof!.readAsBytes();
+
+      if (proofBytes.isEmpty || proofBytes.length > 500 * 1024) {
+        _ui.set(
+            'error', 'Certificate must be non-empty and smaller than 500 KB.');
+        return;
+      }
+
+      final proofBase64 = base64Encode(proofBytes);
       try {
-        savedPath = await saveProof(selectedProof!);
-        if (!mounted) return;
+        final proofBytes = await selectedProof!.readAsBytes();
+        final proofBase64 = base64Encode(proofBytes);
         final failure = await context.read<AuthCubit>().register(
               email: emailController.text.trim(),
               password: passwordController.text,
@@ -220,23 +229,25 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
               role: 'doctor',
               specialty: specialty,
               license: licenseController.text.trim(),
-              proofPath: savedPath,
               proofName: selectedProof!.name,
+              proofBase64: proofBase64,
             );
+
         if (!mounted) return;
+
         if (failure != null) {
-          if (savedPath != null) {
-            try {
-              await File(savedPath).delete();
-            } catch (_) {}
-          }
           _ui.set('error', failure);
           return;
         }
-        Navigator.of(context)
-            .pushNamedAndRemoveUntil('/doctor/access-pending', (_) => false);
+
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          '/doctor/access-pending',
+          (_) => false,
+        );
       } catch (e) {
-        if (mounted) _ui.set('error', 'Unable to save certificate: $e');
+        if (mounted) {
+          _ui.set('error', 'Unable to create doctor account: $e');
+        }
       } finally {
         if (mounted) _ui.set('busy', false);
       }

@@ -122,7 +122,7 @@ class _ChooseDoctorScreenState extends State<ChooseDoctorScreen> {
                                             ? '?'
                                             : name[0].toUpperCase(),
                                         '',
-                                        doctorId: d['email'] as String);
+                                        doctorId: d['uid'] as String);
                                     Navigator.pushNamed(
                                         context, AppRoutes.bookVisit);
                                   })),

@@ -180,10 +180,17 @@ class _BookVisitScreenState extends State<BookVisitScreen> {
           child: Padding(
             padding: AppDecor.bottomPadding,
             child: ElevatedButton.icon(
-              onPressed: () {
-                context
+              onPressed: () async {
+                final ok = await context
                     .read<ConsultationCubit>()
                     .book("$dateLabel $_time", _type);
+                if (!context.mounted) return;
+                if (!ok) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text(
+                          'This time was just taken. Please choose another.')));
+                  return;
+                }
                 Navigator.pushReplacementNamed(
                     context, AppRoutes.bookingConfirmed);
               },

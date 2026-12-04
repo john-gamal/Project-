@@ -135,7 +135,7 @@ class AppRoutes {
       '/documents/pdf' => PdfViewerScreen(document: doc),
       '/documents/ocr' => OcrScreen(document: doc),
       '/documents/share' => ShareDoctorScreen(document: doc),
-      '/documents/access' => const SharedAccessScreen(),
+      '/documents/access' => const ShareDoctorScreen(),
       '/documents/restricted' => const RestrictedAccessScreen(),
       _ => ExtrasRoutes.build(settings.name) ??
           _newScreen(settings.name) ??

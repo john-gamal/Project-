@@ -20,15 +20,18 @@ class DoctorScheduleScreen extends StatelessWidget {
               for (final a in s.data!)
                 Card(
                     child: ListTile(
-                        leading: const Icon(Icons.calendar_today),
-                        title: Text(a.patient.name),
-                        subtitle: Text(
-                            '${a.at.toString().substring(0, 16)} · ${a.followUp ? 'Follow-up' : 'Consultation'} · ${a.mode}'),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          DoctorWorkspace.select(a.patient, at: a.at);
-                          Navigator.pushNamed(context, AppRoutes.patientFile);
-                        }))
+                  leading: const Icon(Icons.calendar_today),
+                  title: Text(a.patientName),
+                  subtitle: Text(
+                      '${a.at.toString().substring(0, 16)} · ${a.followUp ? 'Follow-up' : 'Consultation'} · ${a.mode}'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () async {
+                    final p = await DoctorWorkspace.loadPatient(
+                        a.patientId, a.patientName);
+                    if (!context.mounted) return;
+                    DoctorWorkspace.select(p, at: a.at, appointmentId: a.id);
+                  },
+                ))
             ]);
           }));
 }

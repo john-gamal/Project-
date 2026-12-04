@@ -7,6 +7,7 @@ import 'doctor_workspace.dart';
 import '../features/extras/core/emergency_card_store.dart';
 import '../features/extras/bloc/assistant_chat_cubit.dart';
 import '../features/consultation_flow/bloc/call_media_cubit.dart';
+import 'dart:convert';
 
 class AuthService {
   AuthService._();
@@ -41,21 +42,38 @@ class AuthService {
   }
 
   // FIREBASE: list accounts of one role from Firestore (used by Choose doctor)
+
   Future<List<Map<String, dynamic>>> localAccounts(String role) async {
-    try {
-      final q =
-          await _db.collection('users').where('role', isEqualTo: role).get();
-      return q.docs
-          .map((d) => <String, dynamic>{
-                'email': d.data()['email'],
-                'name': d.data()['name'],
-                'specialty': d.data()['specialty']
-              })
-          .toList();
-    } catch (_) {
-      return []; // e.g. a patient list is not readable by other users
-    }
+    if (role != 'doctor') return [];
+    final q = await _db
+        .collection('doctors')
+        .where('approved', isEqualTo: true)
+        .get();
+    return q.docs
+        .map((d) => <String, dynamic>{
+              'uid': d.id,
+              'email': '',
+              'name': d['name'],
+              'specialty': d['specialty'],
+            })
+        .toList();
   }
+
+  // Future<List<Map<String, dynamic>>> localAccounts(String role) async {
+  //   try {
+  //     final q =
+  //         await _db.collection('users').where('role', isEqualTo: role).get();
+  //     return q.docs
+  //         .map((d) => <String, dynamic>{
+  //               'email': d.data()['email'],
+  //               'name': d.data()['name'],
+  //               'specialty': d.data()['specialty']
+  //             })
+  //         .toList();
+  //   } catch (_) {
+  //     return []; // e.g. a patient list is not readable by other users
+  //   }
+  // }
 
   Future<String?> register(
       {required String email,
@@ -64,14 +82,14 @@ class AuthService {
       required String role,
       String? specialty,
       String? license,
-      String? proofPath,
+      String? proofBase64,
       String? proofName}) async {
     final id = email.trim().toLowerCase();
     if (role == 'doctor' &&
         ((license?.trim().isEmpty ?? true) ||
             (specialty?.trim().isEmpty ?? true) ||
-            (proofPath?.trim().isEmpty ?? true))) {
-      return 'Doctors must submit a license number and certificate (PDF or image).';
+            (proofName?.trim().isEmpty ?? true))) {
+      return 'Doctors must provide their license number and certificate name.';
     }
     if (role != 'doctor' && role != 'patient') return 'Invalid account role.';
 
@@ -86,7 +104,26 @@ class AuthService {
       }
       return e.message ?? 'Could not create the account.';
     }
-
+    // FIRESTORE: خزّني شهادة الدكتور في doctor_licenses/{uid}
+    String? licenseDocPath;
+    if (role == 'doctor') {
+      try {
+        final bytes = base64Decode(proofBase64 ?? '');
+        if (bytes.isEmpty || bytes.length > 700 * 1024) {
+          throw StateError('Certificate must be smaller than 700 KB.');
+        }
+        licenseDocPath = 'doctor_licenses/${cred.user!.uid}';
+        await _db.doc(licenseDocPath).set({
+          'name': proofName ?? 'certificate',
+          'size': bytes.length,
+          'data': Blob(bytes),
+          'uploadedAt': FieldValue.serverTimestamp(),
+        });
+      } catch (e) {
+        await cred.user!.delete(); // ما نسيبش حساب من غير شهادة
+        return 'Could not save your certificate: $e';
+      }
+    }
     // FIREBASE: save the profile in Firestore (users/{uid})
     final profile = {
       'email': id,
@@ -94,8 +131,11 @@ class AuthService {
       'role': role,
       'specialty': specialty,
       'license': license,
-      'licenseProofPath': proofPath,
       'licenseProofName': proofName,
+      'licenseProofDoc': licenseDocPath,
+      'licenseProofSubmittedAt':
+          role == 'doctor' ? FieldValue.serverTimestamp() : null,
+      'licenseReviewStatus': role == 'doctor' ? 'pending' : null,
       'licenseReviewStatus': role == 'doctor' ? 'pending_review' : null,
       'doctorDemoReadyAt': role == 'doctor'
           ? DateTime.now()
@@ -106,8 +146,20 @@ class AuthService {
     };
     try {
       await _db.collection('users').doc(cred.user!.uid).set(profile);
+      if (role == 'doctor') {
+        await _db.doc('doctors/${cred.user!.uid}').set({
+          'name': name,
+          'specialty': specialty ?? '',
+          'approved': true,
+        });
+      }
     } catch (e) {
-      await cred.user!.delete(); // do not leave an account without a profile
+      if (licenseDocPath != null) {
+        try {
+          await _db.doc(licenseDocPath).delete();
+        } catch (_) {}
+      }
+      await cred.user!.delete();
       return 'Could not save your profile: $e';
     }
     await _start(profile);

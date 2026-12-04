@@ -8,6 +8,8 @@ import 'package:path/path.dart' as path;
 import 'package:pdfx/pdfx.dart';
 import '../../core/ui.dart';
 import '../../data/medical_store.dart';
+import '../../data/auth_service.dart';
+import '../../data/doctor_consent_service.dart';
 
 String _viewRoute(MedicalDocument d) {
   final ext = path.extension(d.path ?? '').toLowerCase();
@@ -402,117 +404,257 @@ class OcrScreen extends StatelessWidget {
       ]));
 }
 
+// class ShareDoctorScreen extends StatefulWidget {
+//   const ShareDoctorScreen({super.key, this.document});
+//   final MedicalDocument? document;
+//   @override
+//   State<ShareDoctorScreen> createState() => _ShareDoctorScreenState();
+// }
+
+// class _ShareDoctorScreenState extends State<ShareDoctorScreen> {
+//   final _ui =
+//       ScreenStateCubit({'doctor': 'Dr. Carly Walsh', 'allowDownload': false});
+//   String get doctor => _ui.read<String>('doctor');
+//   bool get allowDownload => _ui.read<bool>('allowDownload');
+//   @override
+//   void dispose() {
+//     _ui.close();
+//     super.dispose();
+//   }
+
+//   @override
+//   Widget build(BuildContext context) =>
+//       BlocBuilder<ScreenStateCubit, ScreenUiState>(
+//         bloc: _ui,
+//         builder: (context, _) => _buildPage(context),
+//       );
+
+//   Widget _buildPage(BuildContext context) => AppShell(
+//       title: 'Share with doctor',
+//       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+//         TileCard(
+//             title: widget.document?.title ?? 'Selected medical document',
+//             subtitle: 'Selected document',
+//             icon: Icons.description_outlined),
+//         const SectionTitle('Select doctor'),
+//         for (final d in ['Dr. Carly Walsh', 'Dr. Yara Wahab'])
+//           RadioListTile<String>(
+//               title: Text(d),
+//               subtitle: const Text('Demo directory — no real access granted'),
+//               value: d,
+//               groupValue: doctor,
+//               onChanged: (v) => _ui.set('doctor', v!),
+//               activeColor: blue),
+//         const SectionTitle('Access duration'),
+//         const TileCard(
+//             title: '7 days',
+//             subtitle: 'Temporary sharing permission',
+//             icon: Icons.schedule),
+//         SwitchListTile(
+//             title: const Text('Allow download'),
+//             subtitle: const Text('Doctor can download the document'),
+//             value: allowDownload,
+//             onChanged: (v) => _ui.set('allowDownload', v)),
+//         const SizedBox(height: 25),
+//         ActionPill('Share securely', icon: Icons.lock_outline, onTap: () {
+//           if (widget.document != null)
+//             MedicalStore.instance.shareDocument(widget.document!);
+//           message(context,
+//               'Local sharing flag saved only. No file was sent to $doctor');
+//           go(context, '/documents/access');
+//         })
+//       ]));
+// }
+
+// class SharedAccessScreen extends StatelessWidget {
+//   const SharedAccessScreen({super.key});
+//   @override
+//   Widget build(BuildContext context) => AppShell(
+//       title: 'Shared access',
+//       child: BlocBuilder<MedicalStore, MedicalState>(
+//           builder: (c, _) => Column(children: [
+//                 const SectionTitle('Who can access your documents'),
+//                 for (final d in MedicalStore.instance.accessDoctors)
+//                   TileCard(
+//                       title: d,
+//                       subtitle: 'Verified doctor · Limited access',
+//                       icon: Icons.person_outline,
+//                       trailing: TextButton(
+//                           onPressed: () => showDialog(
+//                               context: context,
+//                               builder: (dialog) => AlertDialog(
+//                                       title: const Text('Revoke access?'),
+//                                       content: Text('Remove access for $d?'),
+//                                       actions: [
+//                                         TextButton(
+//                                             onPressed: () =>
+//                                                 Navigator.pop(dialog),
+//                                             child: const Text('Cancel')),
+//                                         TextButton(
+//                                             onPressed: () {
+//                                               MedicalStore.instance
+//                                                   .revokeAccess(d);
+//                                               Navigator.pop(dialog);
+//                                             },
+//                                             child: const Text('Revoke'))
+//                                       ])),
+//                           child: const Text('Revoke'))),
+//                 if (MedicalStore.instance.accessDoctors.isEmpty)
+//                   const TileCard(
+//                       title: 'No shared doctors',
+//                       subtitle: 'Access has been revoked',
+//                       icon: Icons.lock),
+//                 const SectionTitle('Shared documents'),
+//                 for (final f
+//                     in MedicalStore.instance.documents.where((d) => d.shared))
+//                   TileCard(
+//                       title: f.title,
+//                       subtitle: 'Shared access active',
+//                       icon: Icons.folder_shared),
+//                 const SizedBox(height: 15),
+//                 ActionPill('Manage documents',
+//                     onTap: () => go(context, '/documents'), secondary: true)
+//               ])));
+// }
+
 class ShareDoctorScreen extends StatefulWidget {
   const ShareDoctorScreen({super.key, this.document});
+
   final MedicalDocument? document;
+
   @override
   State<ShareDoctorScreen> createState() => _ShareDoctorScreenState();
 }
 
 class _ShareDoctorScreenState extends State<ShareDoctorScreen> {
-  final _ui =
-      ScreenStateCubit({'doctor': 'Dr. Carly Walsh', 'allowDownload': false});
-  String get doctor => _ui.read<String>('doctor');
-  bool get allowDownload => _ui.read<bool>('allowDownload');
+  late Future<List<Map<String, dynamic>>> _doctorsFuture;
+
+  String? _selectedDoctorUid;
+  String? _selectedDoctorName;
+  bool _loading = false;
+
   @override
-  void dispose() {
-    _ui.close();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _doctorsFuture = AuthService.instance.localAccounts('doctor');
+  }
+
+  Future<void> _shareAccess() async {
+    if (_selectedDoctorUid == null || _selectedDoctorName == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select a doctor first')),
+      );
+      return;
+    }
+
+    setState(() => _loading = true);
+
+    try {
+      await DoctorConsentService.instance.grantAccess(
+        doctorUid: _selectedDoctorUid!,
+        doctorName: _selectedDoctorName!,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Medical record access granted successfully'),
+        ),
+      );
+
+      Navigator.pushReplacementNamed(context, '/documents/access');
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not grant access: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<ScreenStateCubit, ScreenUiState>(
-        bloc: _ui,
-        builder: (context, _) => _buildPage(context),
-      );
-
-  Widget _buildPage(BuildContext context) => AppShell(
+  Widget build(BuildContext context) {
+    return AppShell(
       title: 'Share with doctor',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TileCard(
-            title: widget.document?.title ?? 'Selected medical document',
-            subtitle: 'Selected document',
-            icon: Icons.description_outlined),
-        const SectionTitle('Select doctor'),
-        for (final d in ['Dr. Carly Walsh', 'Dr. Yara Wahab'])
-          RadioListTile<String>(
-              title: Text(d),
-              subtitle: const Text('Demo directory — no real access granted'),
-              value: d,
-              groupValue: doctor,
-              onChanged: (v) => _ui.set('doctor', v!),
-              activeColor: blue),
-        const SectionTitle('Access duration'),
-        const TileCard(
-            title: '7 days',
-            subtitle: 'Temporary sharing permission',
-            icon: Icons.schedule),
-        SwitchListTile(
-            title: const Text('Allow download'),
-            subtitle: const Text('Doctor can download the document'),
-            value: allowDownload,
-            onChanged: (v) => _ui.set('allowDownload', v)),
-        const SizedBox(height: 25),
-        ActionPill('Share securely', icon: Icons.lock_outline, onTap: () {
-          if (widget.document != null)
-            MedicalStore.instance.shareDocument(widget.document!);
-          message(context,
-              'Local sharing flag saved only. No file was sent to $doctor');
-          go(context, '/documents/access');
-        })
-      ]));
-}
+      child: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _doctorsFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-class SharedAccessScreen extends StatelessWidget {
-  const SharedAccessScreen({super.key});
-  @override
-  Widget build(BuildContext context) => AppShell(
-      title: 'Shared access',
-      child: BlocBuilder<MedicalStore, MedicalState>(
-          builder: (c, _) => Column(children: [
-                const SectionTitle('Who can access your documents'),
-                for (final d in MedicalStore.instance.accessDoctors)
-                  TileCard(
-                      title: d,
-                      subtitle: 'Verified doctor · Limited access',
-                      icon: Icons.person_outline,
-                      trailing: TextButton(
-                          onPressed: () => showDialog(
-                              context: context,
-                              builder: (dialog) => AlertDialog(
-                                      title: const Text('Revoke access?'),
-                                      content: Text('Remove access for $d?'),
-                                      actions: [
-                                        TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(dialog),
-                                            child: const Text('Cancel')),
-                                        TextButton(
-                                            onPressed: () {
-                                              MedicalStore.instance
-                                                  .revokeAccess(d);
-                                              Navigator.pop(dialog);
-                                            },
-                                            child: const Text('Revoke'))
-                                      ])),
-                          child: const Text('Revoke'))),
-                if (MedicalStore.instance.accessDoctors.isEmpty)
-                  const TileCard(
-                      title: 'No shared doctors',
-                      subtitle: 'Access has been revoked',
-                      icon: Icons.lock),
-                const SectionTitle('Shared documents'),
-                for (final f
-                    in MedicalStore.instance.documents.where((d) => d.shared))
-                  TileCard(
-                      title: f.title,
-                      subtitle: 'Shared access active',
-                      icon: Icons.folder_shared),
-                const SizedBox(height: 15),
-                ActionPill('Manage documents',
-                    onTap: () => go(context, '/documents'), secondary: true)
-              ])));
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('Could not load doctors'),
+            );
+          }
+
+          final doctors = snapshot.data ?? [];
+
+          if (doctors.isEmpty) {
+            return const Center(
+              child: Text('No registered doctors found'),
+            );
+          }
+
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const TileCard(
+                title: 'Medical record access',
+                subtitle: 'You control who can view your medical information',
+                icon: Icons.lock_outline,
+              ),
+              const SectionTitle('Select doctor'),
+              for (final d in doctors)
+                RadioListTile<String>(
+                  value: d['uid'].toString(),
+                  groupValue: _selectedDoctorUid,
+                  title: Text(d['name']?.toString() ?? 'Doctor'),
+                  subtitle: Text(
+                    d['specialty']?.toString() ?? 'General doctor',
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _selectedDoctorUid = value;
+                      _selectedDoctorName = d['name']?.toString();
+                    });
+                  },
+                ),
+              const SectionTitle('Access duration'),
+              const TileCard(
+                title: '7 days',
+                subtitle: 'Temporary access to your medical record',
+                icon: Icons.schedule,
+              ),
+              const SizedBox(height: 20),
+              ActionPill(
+                'Approve and share',
+                icon: Icons.lock_outline,
+                onTap: () {
+                  if (!_loading) {
+                    _shareAccess();
+                  }
+                },
+              ),
+              if (_loading)
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
 }
 
 class RestrictedAccessScreen extends StatelessWidget {

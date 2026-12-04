@@ -24,11 +24,13 @@ class SavedRecordScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text('Demo prescription preview',
+              const Text('Visit report saved',
                   textAlign: TextAlign.center, style: AppText.h1),
               const SizedBox(height: 6),
-              const Text("No real medical record updated or notification sent.",
-                  textAlign: TextAlign.center, style: AppText.caption),
+              const Text(
+                  "The report and prescription were saved. The patient can view them.",
+                  textAlign: TextAlign.center,
+                  style: AppText.caption),
               const SizedBox(height: 24),
               const Card(
                 child: Column(
@@ -40,7 +42,7 @@ class SavedRecordScreen extends StatelessWidget {
                             color: AppColors.blue),
                       ),
                       title: Text('Diagnosis & notes'),
-                      subtitle: Text('Not saved to a clinical record'),
+                      subtitle: Text('Saved to the visit report'),
                       trailing: Icon(Icons.check, color: AppColors.green),
                     ),
                     Divider(),
@@ -50,8 +52,8 @@ class SavedRecordScreen extends StatelessWidget {
                         child: Icon(Icons.medication_outlined,
                             color: AppColors.lavender),
                       ),
-                      title: Text('Prescription reviewed'),
-                      subtitle: Text('Local preview only'),
+                      title: Text('Prescription signed'),
+                      subtitle: Text('Saved to the visit report'),
                       trailing: Icon(Icons.check, color: AppColors.green),
                     ),
                     Divider(),
@@ -87,8 +89,7 @@ class SavedRecordScreen extends StatelessWidget {
                 OutlinedButton(
                   onPressed: () {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Demo prescription reviewed')),
+                      const SnackBar(content: Text('Visit completed')),
                     );
                     Navigator.pushNamedAndRemoveUntil(
                         context, AppRoutes.doctorHome, (route) => false);
