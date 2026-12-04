@@ -15,6 +15,7 @@ class ReviewSignScreen extends StatefulWidget {
 
 class _ReviewSignScreenState extends State<ReviewSignScreen> {
   bool get _confirmed => context.read<ReviewSignCubit>().state.confirmed;
+  bool _saving = false;
 
   @override
   Widget build(BuildContext context) {
@@ -53,12 +54,31 @@ class _ReviewSignScreenState extends State<ReviewSignScreen> {
         ]),
         bottomNavigationBar: SafeArea(
             child: Padding(
-                padding: AppDecor.bottomPadding,
-                child: ElevatedButton(
-                    onPressed: complete && _confirmed
-                        ? () =>
-                            Navigator.pushNamed(context, AppRoutes.savedRecord)
-                        : null,
-                    child: const Text('Confirm demo prescription')))));
+          padding: AppDecor.bottomPadding,
+          child: ElevatedButton(
+            onPressed: complete && _confirmed && !_saving
+                ? () async {
+                    setState(() => _saving = true);
+                    try {
+                      await DoctorWorkspace.saveReport({
+                        'medicine': prescription.medicine.trim(),
+                        'dose': prescription.dose.trim(),
+                        'frequency': prescription.frequency.trim(),
+                        'duration': prescription.duration.trim(),
+                      });
+                      if (!mounted) return;
+                      Navigator.pushNamed(context, AppRoutes.savedRecord);
+                    } catch (e) {
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Could not save: $e')));
+                    } finally {
+                      if (mounted) setState(() => _saving = false);
+                    }
+                  }
+                : null,
+            child: Text(_saving ? 'Saving…' : 'Sign & save'),
+          ),
+        )));
   }
 }

@@ -571,7 +571,13 @@ class _VisitsScreenState extends State<VisitsScreen> {
                 subtitle: '${v.specialty} · ${v.date}',
                 icon: Icons.person_outline,
                 onTap: () {
-                  context.read<ConsultationCubit>().openVisit(v);
+                  context
+                      .read<ConsultationCubit>()
+                      .openAppointment(v.doctor, {
+                        'doctor': v.doctor,
+                        'specialty': v.specialty,
+                        'date': v.date,
+                      });
                   go(context, '/consultation/visit-details');
                 },
                 trailing: IconButton(

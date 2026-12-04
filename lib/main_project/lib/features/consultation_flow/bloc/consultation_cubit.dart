@@ -1,10 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/medical_store.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '../../../data/appointments_repo.dart';
 
 class ConsultationState {
   final String doctor, specialty, initials, price, time, type;
   final MedicalVisit? visit;
   final String? doctorId;
+  final String? appointmentId;
   const ConsultationState({
     this.doctor = 'Dr. Cecily Welsh',
     this.specialty = 'Endocrinology',
@@ -14,6 +17,7 @@ class ConsultationState {
     this.type = 'video',
     this.visit,
     this.doctorId,
+    this.appointmentId,
   });
 
   DateTime? get scheduledAt {
@@ -67,12 +71,38 @@ class ConsultationCubit extends Cubit<ConsultationState> {
                 : '10:30',
         visit: visit,
       ));
+  String _initials(String doctor) => doctor
+      .replaceFirst('Dr. ', '')
+      .split(' ')
+      .where((x) => x.isNotEmpty)
+      .take(2)
+      .map((x) => x[0])
+      .join()
+      .toUpperCase();
 
-  void book(String date, String type) {
-    final v = MedicalVisit(state.doctor, state.specialty, date,
+  /// true = اتحجز، false = الوقت متحجوز أو البيانات ناقصة
+  Future<bool> book(String date, String type, {String reason = ''}) async {
+    final visit = MedicalVisit(state.doctor, state.specialty, date,
         upcoming: true, type: type, doctorId: state.doctorId);
-    if (state.visit != null) MedicalStore.instance.removeVisit(state.visit!);
-    MedicalStore.instance.addVisit(v);
+    final startAt = ConsultationState(visit: visit).scheduledAt;
+    final doctorId = state.doctorId;
+    if (startAt == null || doctorId == null) return false;
+
+    final oldId = state.appointmentId; // لو ده Reschedule
+    final oldAt = state.scheduledAt;
+
+    final id = await AppointmentsRepo.book(
+        doctorUid: doctorId,
+        doctorName: state.doctor,
+        specialty: state.specialty,
+        startAt: startAt,
+        type: type,
+        reason: reason);
+    if (id == null) return false;
+
+    if (oldId != null && oldAt != null) {
+      await AppointmentsRepo.cancel(oldId, doctorId, oldAt);
+    }
     emit(ConsultationState(
         doctor: state.doctor,
         specialty: state.specialty,
@@ -80,13 +110,42 @@ class ConsultationCubit extends Cubit<ConsultationState> {
         price: state.price,
         time: state.time,
         type: type,
-        visit: v,
-        doctorId: state.doctorId));
+        visit: visit,
+        doctorId: doctorId,
+        appointmentId: id));
+    return true;
   }
 
-  void cancel() {
-    if (state.visit != null) MedicalStore.instance.removeVisit(state.visit!);
+  Future<void> cancel() async {
+    final id = state.appointmentId,
+        doctorId = state.doctorId,
+        at = state.scheduledAt;
+    if (id != null && doctorId != null && at != null) {
+      await AppointmentsRepo.cancel(id, doctorId, at);
+    }
     reset();
+  }
+
+  /// تفتح موعد موجود من قايمة Visits (بدل openVisit)
+  void openAppointment(String id, Map<String, dynamic> m) {
+    final at = (m['startAt'] as Timestamp).toDate();
+    final doctor = (m['doctorName'] ?? '') as String;
+    final specialty = (m['specialty'] ?? '') as String;
+    final type = (m['type'] ?? 'video') as String;
+    emit(ConsultationState(
+      doctor: doctor,
+      specialty: specialty,
+      initials: _initials(doctor),
+      type: type,
+      time: at.toIso8601String().split('T').last.substring(0, 5),
+      doctorId: m['doctorId'] as String?,
+      appointmentId: id,
+      visit: MedicalVisit(doctor, specialty, at.toIso8601String(),
+          upcoming: m['status'] == 'upcoming',
+          type: type,
+          doctorId: m['doctorId'] as String?,
+          followUp: m['followUp'] == true),
+    ));
   }
 
   void reset() => emit(const ConsultationState());

@@ -52,15 +52,17 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<String?> register(
-      {required String email,
-      required String password,
-      required String name,
-      required String role,
-      String? specialty,
-      String? license,
-      String? proofPath,
-      String? proofName}) async {
+  Future<String?> register({
+    required String email,
+    required String password,
+    required String name,
+    required String role,
+    String? specialty,
+    String? license,
+    String? proofPath,
+    String? proofName,
+    String? proofBase64,
+  }) async {
     emit(const AuthState(busy: true));
     try {
       final error = await _service.register(
@@ -70,7 +72,7 @@ class AuthCubit extends Cubit<AuthState> {
           role: role,
           specialty: specialty,
           license: license,
-          proofPath: proofPath,
+          proofBase64: proofBase64,
           proofName: proofName);
       if (error == null) {
         _publish();

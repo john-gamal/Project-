@@ -31,7 +31,8 @@ class DoctorConsentService {
       throw ArgumentError('Invalid doctor account');
     }
 
-    final doctor = await _db.collection('users').doc(doctorUid).get();
+    final doctor = await _db.collection('doctors').doc(doctorUid).get();
+    if (!doctor.exists) throw StateError('Doctor account not found');
 
     if (!doctor.exists || doctor.data()?['role'] != 'doctor') {
       throw StateError('Doctor account not found');

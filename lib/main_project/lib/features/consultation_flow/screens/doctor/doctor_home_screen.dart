@@ -74,14 +74,17 @@ class DoctorHomeScreen extends StatelessWidget {
                       for (final a in s.data!.take(3))
                         Card(
                             child: ListTile(
-                                title: Text(a.patient.name),
-                                subtitle: Text(
-                                    '${a.at.toString().substring(0, 16)} · ${a.followUp ? 'Follow-up' : 'Consultation'}'),
-                                onTap: () {
-                                  DoctorWorkspace.select(a.patient, at: a.at);
-                                  Navigator.pushNamed(
-                                      context, AppRoutes.patientFile);
-                                }))
+                          title: Text(a.patientName),
+                          subtitle: Text(
+                              '${a.at.toString().substring(0, 16)} · ${a.followUp ? 'Follow-up' : 'Consultation'}'),
+                          onTap: () async {
+                            final p = await DoctorWorkspace.loadPatient(
+                                a.patientId, a.patientName);
+                            if (!context.mounted) return;
+                            DoctorWorkspace.select(p,
+                                at: a.at, appointmentId: a.id);
+                          },
+                        ))
                     ]);
                   }),
               OutlinedButton(
