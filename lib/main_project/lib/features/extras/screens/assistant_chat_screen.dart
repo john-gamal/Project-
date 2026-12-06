@@ -65,7 +65,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Text(
-                'Demo assistant: sample rule-based replies only. Not a medical diagnosis or a live AI service.',
+                'AI assistant based on the NICE food allergy guideline . Not a medical diagnosis.',
                 style: TextStyle(fontSize: 11, color: Color(0xFF66511F)),
               ),
             ),
@@ -94,9 +94,6 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                               context.read<AssistantChatCubit>().retry(message),
                           onSuggest: context.read<AssistantChatCubit>().send,
                           onFeedback: (useful) {
-                            context
-                                .read<AssistantChatCubit>()
-                                .feedback(message, useful);
                             showInfo(context, 'Thanks for your feedback');
                           },
                         );

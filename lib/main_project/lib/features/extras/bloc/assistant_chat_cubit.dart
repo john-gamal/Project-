@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/medical_store.dart';
 import '../core/assistant_responder.dart';
+import '../core/assistant_api.dart';
 
 class AssistantChatState {
   const AssistantChatState({this.messages = const [], this.pending = 0});
@@ -42,21 +43,39 @@ class AssistantChatCubit extends Cubit<AssistantChatState> {
   Future<void> send(String question) async {
     final text = question.trim();
     if (text.isEmpty) return;
-    final generation = _generation;
     emit(AssistantChatState(
       messages: List.unmodifiable([...state.messages, ChatMessage.user(text)]),
       pending: state.pending + 1,
     ));
     _persist();
-    await Future<void>.delayed(const Duration(milliseconds: 400));
-    if (isClosed || generation != _generation) return;
+    await _answer(text);
+  }
+
+  Future<void> _answer(String text) async {
+    final generation = _generation;
     final medical = MedicalStore.instance.state;
-    final answer = AssistantResponder.reply(
-      text,
-      allergies:
-          medical.allergies.map((a) => '${a.name} (${a.severity})').toList(),
-      conditions: medical.conditions,
-    );
+    final allergies =
+        medical.allergies.map((a) => '${a.name} (${a.severity})').toList();
+    final conditions = medical.conditions;
+
+    // شبكة أمان: الطوارئ بتظهر فوراً حتى من غير نت (الكود القديم لسه بيكشفها)
+    final local = AssistantResponder.reply(text,
+        allergies: allergies, conditions: conditions);
+    ChatMessage answer;
+    if (local.kind == ReplyKind.emergency) {
+      answer = local;
+    } else {
+      try {
+        answer = await AssistantApi.ask(text,
+            allergies: allergies, conditions: conditions);
+      } catch (_) {
+        answer = ChatMessage.assistant(
+          'Could not reach the assistant. Check your connection and try again.',
+          kind: ReplyKind.error,
+        );
+      }
+    }
+    if (isClosed || generation != _generation) return;
     emit(AssistantChatState(
       messages: List.unmodifiable([...state.messages, answer]),
       pending: state.pending > 0 ? state.pending - 1 : 0,
@@ -65,23 +84,15 @@ class AssistantChatCubit extends Cubit<AssistantChatState> {
   }
 
   void retry(ChatMessage failed) {
-    final next = _copyMessages();
     final index = state.messages.indexOf(failed);
-    if (index >= 0) next[index].resolved = true;
-    next.add(AssistantResponder.lowConfidenceReply());
-    emit(AssistantChatState(
-        messages: List.unmodifiable(next), pending: state.pending));
-    _persist();
-  }
-
-  void feedback(ChatMessage target, bool useful) {
+    if (index <= 0 || !state.messages[index - 1].isUser) return;
+    final question = state.messages[index - 1].text;
     final next = _copyMessages();
-    final index = state.messages.indexOf(target);
-    if (index < 0) return;
-    next[index].helpful = useful;
+    next[index].resolved = true;
     emit(AssistantChatState(
-        messages: List.unmodifiable(next), pending: state.pending));
+        messages: List.unmodifiable(next), pending: state.pending + 1));
     _persist();
+    _answer(question);
   }
 
   Future<void> clear() async {
