@@ -1,3 +1,4 @@
+import '../../../core/care_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/medical_store.dart';
@@ -23,7 +24,7 @@ class LockScreenAccess extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0xFF0A0B14), Color(0xFF14172B)],
+                    colors: [CarePalette.navy, CarePalette.ink],
                   ),
                 ),
                 child: SafeArea(
@@ -85,7 +86,7 @@ class LockScreenAccess extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF262A3D),
+        color: CarePalette.ink,
         borderRadius: BorderRadius.circular(22),
       ),
       child: Column(children: [

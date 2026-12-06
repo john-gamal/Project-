@@ -1,3 +1,4 @@
+import '../../core/care_palette.dart';
 import '../../core/screen_state_cubit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -185,7 +186,7 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
                 width: double.infinity,
                 decoration: BoxDecoration(
                     color: Colors.white,
-                    border: Border.all(color: const Color(0xFFC4BCF6)),
+                    border: Border.all(color: CarePalette.mint),
                     borderRadius: BorderRadius.circular(18)),
                 child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -314,9 +315,9 @@ class ImageViewerScreen extends StatelessWidget {
   final MedicalDocument? document;
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: const Color(0xFF101526),
+      backgroundColor: CarePalette.dark,
       appBar: AppBar(
-          backgroundColor: const Color(0xFF101526),
+          backgroundColor: CarePalette.dark,
           foregroundColor: Colors.white,
           title: Text(document?.title ?? 'Image')),
       body: SafeArea(

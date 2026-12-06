@@ -1,10 +1,11 @@
+import 'care_palette.dart';
 import 'package:flutter/material.dart';
 
-const ink = Color(0xFF11121B);
-const lavender = Color(0xFFECE5FA);
-const blue = Color(0xFF536CF2);
-const softBlue = Color(0xFFEDF0FF);
-const muted = Color(0xFF85869A);
+const ink = CarePalette.ink;
+const lavender = CarePalette.mint;
+const blue = CarePalette.navy;
+const softBlue = CarePalette.blueTint;
+const muted = CarePalette.muted;
 
 void go(BuildContext context, String route,
     {Object? arguments, bool replace = false}) {
@@ -34,9 +35,9 @@ class AppShell extends StatelessWidget {
   final bool back, scroll;
   @override
   Widget build(BuildContext context) => Scaffold(
-      backgroundColor: const Color(0xFFF6F5FC),
+      backgroundColor: CarePalette.canvas,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF6F5FC),
+        backgroundColor: CarePalette.canvas,
         elevation: 0,
         automaticallyImplyLeading: back,
         title: Text(title,
@@ -46,15 +47,16 @@ class AppShell extends StatelessWidget {
       ),
       body: Container(
         width: double.infinity,
+        height: double.infinity,
         decoration: const BoxDecoration(
             gradient: LinearGradient(
-                colors: [Color(0xFFF7F7FC), Color(0xFFE9E2F8)],
+                colors: [CarePalette.canvas, CarePalette.wash],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter)),
         child: SafeArea(
             child: scroll
                 ? SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 28),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                     child: child)
                 : child),
       ),
@@ -81,7 +83,9 @@ class TileCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       color: Colors.white,
       elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: CarePalette.line)),
       child: ListTile(
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -93,11 +97,11 @@ class TileCard extends StatelessWidget {
               child: Icon(icon, color: blue, size: 21)),
           title: Text(title,
               style:
-                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
           subtitle: subtitle == null
               ? null
               : Text(subtitle!,
-                  style: const TextStyle(fontSize: 11, color: muted)),
+                  style: const TextStyle(fontSize: 12, color: muted)),
           trailing: trailing ??
               const Icon(Icons.chevron_right, size: 18, color: muted),
           onTap: onTap));
@@ -117,7 +121,7 @@ class ActionPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
       width: double.infinity,
-      height: 49,
+      height: 50,
       child: ElevatedButton.icon(
           onPressed: enabled ? onTap : null,
           icon: icon == null ? const SizedBox.shrink() : Icon(icon, size: 18),
@@ -126,9 +130,13 @@ class ActionPill extends StatelessWidget {
                   const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
           style: ElevatedButton.styleFrom(
               elevation: 0,
-              backgroundColor: secondary ? Colors.white : ink,
+              backgroundColor: secondary ? Colors.white : CarePalette.navy,
               foregroundColor: secondary ? ink : Colors.white,
-              shape: const StadiumBorder())));
+              side: secondary
+                  ? const BorderSide(color: CarePalette.line)
+                  : BorderSide.none,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)))));
 }
 
 class SectionTitle extends StatelessWidget {
@@ -137,12 +145,12 @@ class SectionTitle extends StatelessWidget {
   final Widget? trailing;
   @override
   Widget build(BuildContext context) => Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 12),
+      padding: const EdgeInsets.only(top: 18, bottom: 10),
       child: Row(children: [
         Expanded(
             child: Text(text,
                 style: const TextStyle(
-                    fontSize: 15, fontWeight: FontWeight.w800))),
+                    fontSize: 17, fontWeight: FontWeight.w700))),
         if (trailing != null) trailing!
       ]));
 }
@@ -164,7 +172,7 @@ class InputField extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
         const SizedBox(height: 7),
         TextField(
             controller: controller,
@@ -172,13 +180,13 @@ class InputField extends StatelessWidget {
             keyboardType: keyboardType,
             decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: const TextStyle(color: muted, fontSize: 12),
+                hintStyle: const TextStyle(color: muted, fontSize: 14),
                 filled: true,
                 fillColor: Colors.white,
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                 border: OutlineInputBorder(
-                    borderSide: BorderSide.none,
+                    borderSide: const BorderSide(color: CarePalette.line),
                     borderRadius: BorderRadius.circular(13))))
       ]));
 }

@@ -41,10 +41,8 @@ class DoctorWorkspace {
   static Map<String, String> draft = {};
   static final _db = FirebaseFirestore.instance;
 
-  static String get _uid {
-    final u = FirebaseAuth.instance.currentUser?.uid;
-    if (u == null) throw StateError('Doctor is not logged in');
-    return u;
+  static String? get _uid {
+    return FirebaseAuth.instance.currentUser?.uid;
   }
 
   static Future<List<DoctorPatient>> patients() async {
@@ -120,20 +118,43 @@ class DoctorWorkspace {
   }
 
   static Future<List<DoctorAppointment>> schedule() async {
+    final uid = _uid;
+
+    if (uid == null) {
+      return <DoctorAppointment>[];
+    }
+
     final q = await _db
         .collection('appointments')
-        .where('doctorId', isEqualTo: _uid)
+        .where('doctorId', isEqualTo: uid)
         .get();
-    final cutoff = DateTime.now().subtract(const Duration(hours: 1));
+
+    final cutoff = DateTime.now().subtract(
+      const Duration(hours: 1),
+    );
+
     final list = <DoctorAppointment>[];
+
     for (final d in q.docs) {
       final m = d.data();
       final at = (m['startAt'] as Timestamp).toDate();
-      if (m['status'] != 'upcoming' || at.isBefore(cutoff)) continue;
-      list.add(DoctorAppointment(d.id, m['patientId'],
-          m['patientName'] ?? 'Patient', at, m['type'] ?? 'video',
-          followUp: m['followUp'] == true));
+
+      if (m['status'] != 'upcoming' || at.isBefore(cutoff)) {
+        continue;
+      }
+
+      list.add(
+        DoctorAppointment(
+          d.id,
+          m['patientId'],
+          m['patientName'] ?? 'Patient',
+          at,
+          m['type'] ?? 'video',
+          followUp: m['followUp'] == true,
+        ),
+      );
     }
+
     return list..sort((a, b) => a.at.compareTo(b.at));
   }
 
@@ -145,14 +166,22 @@ class DoctorWorkspace {
   }
 
   static Future<String?> nextAppointmentId(String patientId) async {
+    final uid = _uid;
+
+    if (uid == null) return null;
+
     final q = await _db
         .collection('appointments')
-        .where('doctorId', isEqualTo: _uid)
+        .where('doctorId', isEqualTo: uid)
         .where('patientId', isEqualTo: patientId)
         .get();
+
     final l = q.docs.where((d) => d['status'] == 'upcoming').toList()
-      ..sort((a, b) =>
-          (a['startAt'] as Timestamp).compareTo(b['startAt'] as Timestamp));
+      ..sort(
+        (a, b) =>
+            (a['startAt'] as Timestamp).compareTo(b['startAt'] as Timestamp),
+      );
+
     return l.isEmpty ? null : l.first.id;
   }
 
@@ -176,23 +205,42 @@ class DoctorWorkspace {
   }
 
   static Future<void> followUp(DateTime at, String mode) async {
+    final uid = _uid;
+
+    if (uid == null) {
+      throw StateError(
+        'Your session has expired. Please sign in again.',
+      );
+    }
+
     final p = selected;
-    if (p == null) throw StateError('Select a patient first');
+
+    if (p == null) {
+      throw StateError('Select a patient first');
+    }
+
     final auth = AuthService.instance;
     final ref = _db.collection('appointments').doc();
-    final slot = _db.doc('bookedSlots/${AppointmentsRepo.slotKey(_uid, at)}');
+
+    final slot = _db.doc(
+      'bookedSlots/${AppointmentsRepo.slotKey(uid, at)}',
+    );
+
     await _db.runTransaction((tx) async {
-      if ((await tx.get(slot)).exists)
+      if ((await tx.get(slot)).exists) {
         throw StateError('That time is already booked');
+      }
+
       tx.set(slot, {
-        'doctorId': _uid,
+        'doctorId': uid,
         'startAt': Timestamp.fromDate(at),
-        'appointmentId': ref.id
+        'appointmentId': ref.id,
       });
+
       tx.set(ref, {
         'patientId': p.id,
         'patientName': p.name,
-        'doctorId': _uid,
+        'doctorId': uid,
         'doctorName': auth.name,
         'specialty': auth.doctorSpecialty ?? '',
         'startAt': Timestamp.fromDate(at),
@@ -200,7 +248,7 @@ class DoctorWorkspace {
         'status': 'upcoming',
         'followUp': true,
         'reason': 'Follow-up',
-        'createdAt': FieldValue.serverTimestamp()
+        'createdAt': FieldValue.serverTimestamp(),
       });
     });
   }

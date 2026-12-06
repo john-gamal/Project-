@@ -1,3 +1,4 @@
+import '../../../core/care_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -13,7 +14,7 @@ class LocalCameraPreview extends StatelessWidget {
           height: height,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-              color: const Color(0xFF171729),
+              color: CarePalette.ink,
               borderRadius: BorderRadius.circular(20)),
           child: media.isVideo && media.cameraOn && media.ready
               ? RTCVideoView(context.read<CallMediaCubit>().renderer,

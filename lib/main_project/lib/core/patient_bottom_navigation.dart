@@ -1,3 +1,4 @@
+import 'care_palette.dart';
 import 'package:flutter/material.dart';
 
 class PatientNavigationFrame extends StatelessWidget {
@@ -68,36 +69,55 @@ class PatientNavigationFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+        backgroundColor: CarePalette.canvas,
         body: child,
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(34),
-              child: NavigationBar(
-                height: 69,
-                backgroundColor: const Color(0xFFF6F2FE),
-                indicatorColor: const Color(0xFFE8DCFA),
-                elevation: 2,
-                labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                selectedIndex: selected,
-                onDestinationSelected: (index) {
-                  if (index == selected && route == destinations[index].path)
-                    return;
-                  Navigator.of(context).pushNamedAndRemoveUntil(
-                    destinations[index].path,
-                    (route) => false,
-                  );
-                },
-                destinations: [
-                  for (final tab in destinations)
-                    NavigationDestination(
-                      icon: Icon(tab.icon, size: 21),
-                      selectedIcon: Icon(tab.active, size: 21),
-                      label: tab.label,
-                    ),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: CarePalette.navy.withOpacity(0.10),
+                    blurRadius: 18,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: NavigationBar(
+                  height: 64,
+                  backgroundColor: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  indicatorColor: CarePalette.mint,
+                  elevation: 0,
+                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+                  selectedIndex: selected,
+                  onDestinationSelected: (index) {
+                    if (index == selected &&
+                        route == destinations[index].path) {
+                      return;
+                    }
+
+                    Navigator.of(context).pushNamedAndRemoveUntil(
+                      destinations[index].path,
+                      (route) => false,
+                    );
+                  },
+                  destinations: [
+                    for (final tab in destinations)
+                      NavigationDestination(
+                        icon: Icon(tab.icon),
+                        selectedIcon: Icon(tab.active),
+                        label: tab.label,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

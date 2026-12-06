@@ -1,3 +1,4 @@
+import '../../core/care_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../data/auth_cubit.dart';
@@ -12,7 +13,7 @@ class DoctorAccountScreen extends StatelessWidget {
     final auth = context.watch<AuthCubit>();
     final details = AuthService.instance;
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F2FC),
+      backgroundColor: CarePalette.canvas,
       appBar: AppBar(title: const Text('Doctor profile')),
       body: ListView(
         padding: const EdgeInsets.all(18),

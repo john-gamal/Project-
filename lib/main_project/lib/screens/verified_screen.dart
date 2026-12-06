@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import 'package:flutter/material.dart';
 
 class VerifiedScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class VerifiedScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -68,7 +69,7 @@ class VerifiedScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF0B0B14),
+                            color: CarePalette.navy,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -77,7 +78,7 @@ class VerifiedScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 10.5,
-                              color: Color(0xFF8A8A99),
+                              color: CarePalette.muted,
                               height: 1.5),
                         ),
                         const SizedBox(height: 16),
@@ -97,7 +98,7 @@ class VerifiedScreen extends StatelessWidget {
                                     height: 40,
                                     alignment: Alignment.center,
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFFC9D6FF),
+                                      color: CarePalette.avatar,
                                       shape: BoxShape.circle,
                                     ),
                                     child: Text(
@@ -105,7 +106,7 @@ class VerifiedScreen extends StatelessWidget {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w800,
-                                        color: Color(0xFF1B2554),
+                                        color: CarePalette.navy,
                                       ),
                                     ),
                                   ),
@@ -126,7 +127,7 @@ class VerifiedScreen extends StatelessWidget {
                                           '$specialty · License $license',
                                           style: const TextStyle(
                                               fontSize: 9,
-                                              color: Color(0xFF8A8A99)),
+                                              color: CarePalette.muted),
                                         ),
                                       ],
                                     ),
@@ -157,7 +158,7 @@ class VerifiedScreen extends StatelessWidget {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFDDE8FF),
+                                      color: CarePalette.blueTint,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: const Text(
@@ -165,7 +166,7 @@ class VerifiedScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 8,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF2F5BD3),
+                                        color: CarePalette.navy,
                                       ),
                                     ),
                                   ),
@@ -181,13 +182,13 @@ class VerifiedScreen extends StatelessWidget {
                 ),
                 InkWell(
                   onTap: () {},
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
                     height: 48,
                     padding: const EdgeInsets.only(left: 22, right: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF07070F),
-                      borderRadius: BorderRadius.circular(30),
+                      color: CarePalette.navy,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
                       children: [
@@ -209,7 +210,7 @@ class VerifiedScreen extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.arrow_forward,
-                              size: 15, color: Color(0xFF0B0B14)),
+                              size: 15, color: CarePalette.navy),
                         ),
                       ],
                     ),

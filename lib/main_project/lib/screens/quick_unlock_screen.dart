@@ -1,7 +1,9 @@
+import '../core/care_palette.dart';
 import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import '../data/auth_cubit.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class QuickUnlockScreen extends StatefulWidget {
   const QuickUnlockScreen({super.key});
@@ -25,22 +27,52 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
   bool _authenticating = false;
   Future<void> authenticate({bool deviceCredential = false}) async {
     if (_authenticating) return;
+
     _authenticating = true;
-    final success = await context
-        .read<AuthCubit>()
-        .authenticateBiometric(allowDeviceCredential: deviceCredential);
-    _authenticating = false;
-    if (!mounted) return;
-    _ui.change({
-      'failed': !success,
-      'errorMessage': success ? null : context.read<AuthCubit>().biometricError
-    });
-    if (success)
-      Navigator.of(context).pushNamedAndRemoveUntil(
-          context.read<AuthCubit>().role == 'doctor'
-              ? '/doctor/home'
-              : '/patient/home',
-          (_) => false);
+
+    final authCubit = context.read<AuthCubit>();
+
+    try {
+      final success = await authCubit.authenticateBiometric(
+        allowDeviceCredential: deviceCredential,
+      );
+
+      if (!mounted) return;
+
+      if (success && FirebaseAuth.instance.currentUser == null) {
+        await authCubit.signOut();
+
+        if (!mounted) return;
+
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          '/',
+          (_) => false,
+        );
+
+        return;
+      }
+
+      _ui.change({
+        'failed': !success,
+        'errorMessage': success ? null : authCubit.biometricError,
+      });
+
+      if (success) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          authCubit.role == 'doctor' ? '/doctor/home' : '/patient/home',
+          (_) => false,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      _ui.change({
+        'failed': true,
+        'errorMessage': e.toString(),
+      });
+    } finally {
+      _authenticating = false;
+    }
   }
 
   @override
@@ -51,7 +83,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
       );
 
   Widget _buildPage(BuildContext context) {
-    const grey = Color(0xFF8A8A99);
+    const grey = CarePalette.muted;
 
     return Scaffold(
       body: Container(
@@ -61,7 +93,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFF6F6FD), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.canvas, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -87,7 +119,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                               width: 112,
                               height: 112,
                               decoration: const BoxDecoration(
-                                color: Color(0xFFDDE6FF),
+                                color: CarePalette.blueTint,
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
@@ -95,7 +127,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                                     ? Icons.face_unlock_outlined
                                     : Icons.fingerprint,
                                 size: 48,
-                                color: const Color(0xFF2563EB),
+                                color: CarePalette.navy,
                               ),
                             ),
                           ),
@@ -108,7 +140,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                             style: const TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w500,
-                              color: Color(0xFF0B0B14),
+                              color: CarePalette.navy,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -119,7 +151,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF55556A),
+                                color: CarePalette.muted,
                                 height: 1.5),
                           ),
                           if (failed) ...[
@@ -138,7 +170,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
                               color: Colors.white.withOpacity(0.7),
-                              borderRadius: BorderRadius.circular(30),
+                              borderRadius: BorderRadius.circular(14),
                             ),
                             child: Row(
                               children: [
@@ -150,9 +182,9 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: useFace
-                                            ? const Color(0xFF07070F)
+                                            ? CarePalette.navy
                                             : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(30),
+                                        borderRadius: BorderRadius.circular(14),
                                       ),
                                       child: Text(
                                         'Face ID',
@@ -173,9 +205,9 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: !useFace
-                                            ? const Color(0xFF07070F)
+                                            ? CarePalette.navy
                                             : Colors.transparent,
-                                        borderRadius: BorderRadius.circular(30),
+                                        borderRadius: BorderRadius.circular(14),
                                       ),
                                       child: Text(
                                         'Fingerprint',
@@ -194,12 +226,12 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                           const SizedBox(height: 10),
                           InkWell(
                             onTap: () => authenticate(),
-                            borderRadius: BorderRadius.circular(30),
+                            borderRadius: BorderRadius.circular(14),
                             child: Container(
                               height: 52,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF07070F),
-                                borderRadius: BorderRadius.circular(30),
+                                color: CarePalette.navy,
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -238,7 +270,7 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                                 'Use device PIN / password instead',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF2F5BD3),
+                                  color: CarePalette.navy,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),

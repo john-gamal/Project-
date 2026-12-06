@@ -1,24 +1,25 @@
+import '../../core/care_palette.dart';
 import 'package:flutter/material.dart';
 
 class AppColors {
   AppColors._();
 
-  static const bgTop = Color(0xFFF6F7FC);
-  static const bgMid = Color(0xFFE8ECF8);
-  static const bgBottom = Color(0xFFDDD2F4);
+  static const bgTop = CarePalette.canvas;
+  static const bgMid = CarePalette.wash;
+  static const bgBottom = CarePalette.mint;
 
   static const white = Color(0xFFFFFFFF);
-  static const black = Color(0xFF0B0B0F);
-  static const textPrimary = Color(0xFF14141A);
-  static const textSecondary = Color(0xFF7B8090);
-  static const placeholder = Color(0xFFA3A8B8);
-  static const soft = Color(0xFFEEF1FA);
+  static const black = CarePalette.navy;
+  static const textPrimary = CarePalette.ink;
+  static const textSecondary = CarePalette.muted;
+  static const placeholder = CarePalette.hint;
+  static const soft = CarePalette.wash;
 
-  static const lavenderBg = Color(0xFFE4DAF8);
-  static const lavender = Color(0xFF8B6FE8);
+  static const lavenderBg = CarePalette.mint;
+  static const lavender = CarePalette.teal;
 
-  static const blueBg = Color(0xFFDCE8FE);
-  static const blue = Color(0xFF4C8DF6);
+  static const blueBg = CarePalette.blueTint;
+  static const blue = CarePalette.teal;
 
   static const greenBg = Color(0xFFDDF5EA);
   static const green = Color(0xFF2FB67C);
@@ -32,11 +33,11 @@ class AppColors {
   static const red = Color(0xFFEF5560);
   static const redText = Color(0xFFB52E3A);
 
-  static const navy = Color(0xFF1F2C5C);
-  static const avatarBg = Color(0xFFC9D7F8);
-  static const dark = Color(0xFF1B2133);
-  static const line = Color(0xFFE4E7F0);
-  static const toggleOff = Color(0xFFD5D9E6);
+  static const navy = CarePalette.navy;
+  static const avatarBg = CarePalette.avatar;
+  static const dark = CarePalette.dark;
+  static const line = CarePalette.line;
+  static const toggleOff = CarePalette.disabled;
 
   static const onDarkSoft = Color(0x26FFFFFF);
 }
@@ -61,8 +62,8 @@ class AppDecor {
     ),
   );
 
-  static const pagePadding = EdgeInsetsDirectional.fromSTEB(20, 8, 20, 24);
-  static const bottomPadding = EdgeInsetsDirectional.fromSTEB(20, 8, 20, 16);
+  static const pagePadding = EdgeInsetsDirectional.fromSTEB(16, 12, 16, 24);
+  static const bottomPadding = EdgeInsetsDirectional.fromSTEB(12, 0, 12, 8);
   static const cardPadding = EdgeInsetsDirectional.fromSTEB(16, 14, 16, 14);
 }
 
@@ -94,9 +95,11 @@ class AppText {
 class AppTheme {
   AppTheme._();
 
-  static const _pill = StadiumBorder();
+  static const _pill = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(14)));
   static const _radius20 = RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(20)));
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+      side: BorderSide(color: CarePalette.line));
   static const _buttonText = TextStyle(
       fontFamily: 'Outfit', fontSize: 15, fontWeight: FontWeight.w600);
 
@@ -109,6 +112,12 @@ class AppTheme {
         primary: AppColors.black,
         onPrimary: AppColors.white,
         secondary: AppColors.lavender,
+        primaryContainer: CarePalette.blueTint,
+        onPrimaryContainer: CarePalette.navy,
+        secondaryContainer: CarePalette.mint,
+        onSecondaryContainer: CarePalette.teal,
+        outline: CarePalette.line,
+        onSurfaceVariant: CarePalette.muted,
         surface: AppColors.white,
         onSurface: AppColors.textPrimary,
         error: AppColors.red,
@@ -118,12 +127,12 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true,
+        centerTitle: false,
         foregroundColor: AppColors.textPrimary,
         titleTextStyle: TextStyle(
           fontFamily: 'Outfit',
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
           color: AppColors.textPrimary,
         ),
       ),
@@ -131,7 +140,7 @@ class AppTheme {
         color: AppColors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        margin: EdgeInsets.zero,
+        margin: EdgeInsets.only(bottom: 10),
         clipBehavior: Clip.antiAlias,
         shape: _radius20,
       ),
@@ -148,7 +157,7 @@ class AppTheme {
           foregroundColor: AppColors.white,
           disabledBackgroundColor: AppColors.toggleOff,
           disabledForegroundColor: AppColors.textSecondary,
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: const Size(0, 50),
           elevation: 0,
           shape: _pill,
           textStyle: _buttonText,
@@ -158,7 +167,7 @@ class AppTheme {
         style: OutlinedButton.styleFrom(
           backgroundColor: AppColors.white,
           foregroundColor: AppColors.textPrimary,
-          minimumSize: const Size.fromHeight(54),
+          minimumSize: const Size(0, 50),
           side: const BorderSide(color: AppColors.line),
           shape: _pill,
           textStyle: _buttonText,
@@ -177,13 +186,13 @@ class AppTheme {
         hintStyle: const TextStyle(color: AppColors.placeholder, fontSize: 14),
         labelStyle:
             const TextStyle(color: AppColors.textSecondary, fontSize: 14),
-        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 16),
+        contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 13, 14, 13),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none),
+            borderSide: const BorderSide(color: CarePalette.line)),
         enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16),
-            borderSide: BorderSide.none),
+            borderSide: const BorderSide(color: CarePalette.line)),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.blue, width: 1.5),
@@ -195,7 +204,8 @@ class AppTheme {
         disabledColor: AppColors.soft,
         showCheckmark: false,
         side: BorderSide.none,
-        shape: StadiumBorder(),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12))),
         labelStyle: AppText.label,
       ),
       switchTheme: SwitchThemeData(
@@ -234,10 +244,11 @@ class AppTheme {
         backgroundColor: AppColors.white,
         surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.lavenderBg,
-        height: 68,
+        elevation: 0,
+        height: 64,
         labelTextStyle: const WidgetStatePropertyAll(
           TextStyle(
-              fontFamily: 'Outfit', fontSize: 11, fontWeight: FontWeight.w500),
+              fontFamily: 'Outfit', fontSize: 10, fontWeight: FontWeight.w600),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (s) => IconThemeData(

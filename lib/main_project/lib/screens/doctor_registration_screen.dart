@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
@@ -92,7 +93,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.picture_as_pdf_outlined,
-                  color: Color(0xFF7C3AED)),
+                  color: CarePalette.teal),
               title: const Text('Choose PDF document'),
               subtitle: const Text('Browse Files / Downloads'),
               onTap: () => Navigator.of(sheetContext).pop(true),
@@ -100,7 +101,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading:
-                  const Icon(Icons.image_outlined, color: Color(0xFF7C3AED)),
+                  const Icon(Icons.image_outlined, color: CarePalette.teal),
               title: const Text('Choose image'),
               subtitle: const Text('Choose JPG, JPEG or PNG'),
               onTap: () => Navigator.of(sheetContext).pop(false),
@@ -262,7 +263,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
       );
 
   Widget _buildPage(BuildContext context) {
-    const grey = Color(0xFF8A8A99);
+    const grey = CarePalette.muted;
     const stepNames = ['Account', 'Profile', 'Verification'];
 
     return Scaffold(
@@ -273,7 +274,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -320,7 +321,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                         margin: EdgeInsets.only(right: i < 2 ? 6 : 0),
                         decoration: BoxDecoration(
                           color: step >= i + 1
-                              ? const Color(0xFF07070F)
+                              ? CarePalette.navy
                               : Colors.white.withOpacity(0.8),
                           borderRadius: BorderRadius.circular(3),
                         ),
@@ -345,7 +346,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w500,
-                              color: Color(0xFF0B0B14),
+                              color: CarePalette.navy,
                             ),
                           ),
                           const SizedBox(height: 14),
@@ -368,7 +369,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 hintText: 'Dr. Sara Hassan',
                                 hintStyle: TextStyle(fontSize: 12, color: grey),
                                 prefixIcon: Icon(Icons.person_outline,
-                                    size: 16, color: Color(0xFF55556A)),
+                                    size: 16, color: CarePalette.muted),
                                 contentPadding:
                                     EdgeInsets.symmetric(vertical: 13),
                               ),
@@ -393,7 +394,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 hintText: 'dr.sara@clinic.com',
                                 hintStyle: TextStyle(fontSize: 12, color: grey),
                                 prefixIcon: Icon(Icons.mail_outline,
-                                    size: 16, color: Color(0xFF55556A)),
+                                    size: 16, color: CarePalette.muted),
                                 contentPadding:
                                     EdgeInsets.symmetric(vertical: 13),
                               ),
@@ -418,7 +419,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 hintText: '+20 100 000 0000',
                                 hintStyle: TextStyle(fontSize: 12, color: grey),
                                 prefixIcon: Icon(Icons.phone_outlined,
-                                    size: 16, color: Color(0xFF55556A)),
+                                    size: 16, color: CarePalette.muted),
                                 contentPadding:
                                     EdgeInsets.symmetric(vertical: 13),
                               ),
@@ -443,7 +444,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 hintText: 'At least 8 characters',
                                 hintStyle: TextStyle(fontSize: 12, color: grey),
                                 prefixIcon: Icon(Icons.lock_outline,
-                                    size: 16, color: Color(0xFF55556A)),
+                                    size: 16, color: CarePalette.muted),
                                 contentPadding:
                                     EdgeInsets.symmetric(vertical: 13),
                               ),
@@ -468,7 +469,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 hintText: 'Repeat password',
                                 hintStyle: TextStyle(fontSize: 12, color: grey),
                                 prefixIcon: Icon(Icons.lock_outline,
-                                    size: 16, color: Color(0xFF55556A)),
+                                    size: 16, color: CarePalette.muted),
                                 contentPadding:
                                     EdgeInsets.symmetric(vertical: 13),
                               ),
@@ -484,13 +485,13 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                   height: 18,
                                   decoration: BoxDecoration(
                                     color: agreed
-                                        ? const Color(0xFF07070F)
+                                        ? CarePalette.navy
                                         : Colors.white,
                                     borderRadius: BorderRadius.circular(5),
                                     border: Border.all(
                                       color: agreed
-                                          ? const Color(0xFF07070F)
-                                          : const Color(0xFFB5B5C3),
+                                          ? CarePalette.navy
+                                          : CarePalette.hint,
                                     ),
                                   ),
                                   child: agreed
@@ -502,7 +503,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 const Text(
                                   'I agree to the Terms & Privacy Policy',
                                   style: TextStyle(
-                                      fontSize: 10, color: Color(0xFF55556A)),
+                                      fontSize: 10, color: CarePalette.muted),
                                 ),
                               ],
                             ),
@@ -526,11 +527,11 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 icon: const Icon(Icons.keyboard_arrow_down,
                                     size: 18),
                                 style: const TextStyle(
-                                    fontSize: 12, color: Color(0xFF0B0B14)),
+                                    fontSize: 12, color: CarePalette.navy),
                                 hint: const Row(
                                   children: [
                                     Icon(Icons.medical_services_outlined,
-                                        size: 16, color: Color(0xFF55556A)),
+                                        size: 16, color: CarePalette.muted),
                                     SizedBox(width: 10),
                                     Text('Select specialty',
                                         style: TextStyle(
@@ -570,7 +571,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 hintText: 'EG-000000',
                                 hintStyle: TextStyle(fontSize: 12, color: grey),
                                 prefixIcon: Icon(Icons.badge_outlined,
-                                    size: 16, color: Color(0xFF55556A)),
+                                    size: 16, color: CarePalette.muted),
                                 contentPadding:
                                     EdgeInsets.symmetric(vertical: 13),
                               ),
@@ -601,12 +602,12 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF7F3FF),
+                                color: CarePalette.canvas,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
                                   color: error != null && !uploaded
                                       ? const Color(0xFFD62839)
-                                      : const Color(0xFFCDBDF5),
+                                      : CarePalette.mint,
                                 ),
                               ),
                               child: Row(
@@ -617,7 +618,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                     decoration: BoxDecoration(
                                       color: uploaded
                                           ? const Color(0xFFD9F2E6)
-                                          : const Color(0xFFEDE5FB),
+                                          : CarePalette.mint,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Icon(
@@ -627,7 +628,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                       size: 18,
                                       color: uploaded
                                           ? const Color(0xFF16A34A)
-                                          : const Color(0xFF7C3AED),
+                                          : CarePalette.teal,
                                     ),
                                   ),
                                   const SizedBox(width: 12),
@@ -676,15 +677,15 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                 ],
                 InkWell(
                   onTap: busy ? null : next,
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
                     height: 48,
                     padding: const EdgeInsets.only(left: 22, right: 8),
                     decoration: BoxDecoration(
                       color: step == 3
-                          ? const Color(0xFF1B2554)
-                          : const Color(0xFF07070F),
-                      borderRadius: BorderRadius.circular(30),
+                          ? CarePalette.navy
+                          : CarePalette.navy,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
                       children: [
@@ -710,7 +711,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.arrow_forward,
-                              size: 15, color: Color(0xFF0B0B14)),
+                              size: 15, color: CarePalette.navy),
                         ),
                       ],
                     ),

@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import '../features/patient/patient_screens.dart';
@@ -16,7 +17,7 @@ class EnableFaceIdScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -34,13 +35,13 @@ class EnableFaceIdScreen extends StatelessWidget {
                           width: 72,
                           height: 72,
                           decoration: const BoxDecoration(
-                            color: Color(0xFFDDE6FF),
+                            color: CarePalette.blueTint,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.radio_button_checked,
                             size: 30,
-                            color: Color(0xFF2563EB),
+                            color: CarePalette.navy,
                           ),
                         ),
                         const SizedBox(height: 18),
@@ -49,7 +50,7 @@ class EnableFaceIdScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF0B0B14),
+                            color: CarePalette.navy,
                           ),
                         ),
                         const SizedBox(height: 10),
@@ -58,7 +59,7 @@ class EnableFaceIdScreen extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF8A8A99),
+                              color: CarePalette.muted,
                               height: 1.5),
                         ),
                       ],
@@ -81,13 +82,13 @@ class EnableFaceIdScreen extends StatelessWidget {
                           (_) => false);
                     }
                   },
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
                     height: 48,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF07070F),
-                      borderRadius: BorderRadius.circular(30),
+                      color: CarePalette.navy,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
                       'Enable Face ID',
@@ -108,18 +109,18 @@ class EnableFaceIdScreen extends StatelessWidget {
                             : '/patient/home',
                         (_) => false);
                   },
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
                     height: 48,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
                       'Not now',
                       style: TextStyle(
-                        color: Color(0xFF0B0B14),
+                        color: CarePalette.navy,
                         fontWeight: FontWeight.w700,
                         fontSize: 12,
                       ),

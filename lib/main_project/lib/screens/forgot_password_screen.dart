@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/screen_state_cubit.dart';
 import '../data/auth_cubit.dart'; // FIREBASE
@@ -61,7 +62,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -109,13 +110,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               width: 78,
                               height: 78,
                               decoration: const BoxDecoration(
-                                color: Color(0xFFE2D8FA),
+                                color: CarePalette.mint,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
                                 Icons.lock_outline,
                                 size: 32,
-                                color: Color(0xFF8B5CF6),
+                                color: CarePalette.teal,
                               ),
                             ),
                           ),
@@ -126,7 +127,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w500,
-                              color: Color(0xFF0B0B14),
+                              color: CarePalette.navy,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -135,13 +136,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF8A8A99),
+                                color: CarePalette.muted,
                                 height: 1.4),
                           ),
                           const SizedBox(height: 14),
                           const Text('Email',
                               style: TextStyle(
-                                  fontSize: 10, color: Color(0xFF8A8A99))),
+                                  fontSize: 10, color: CarePalette.muted)),
                           const SizedBox(height: 6),
                           Container(
                             height: 44,
@@ -151,7 +152,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               border: Border.all(
                                 color: error != null
                                     ? const Color(0xFFD62839)
-                                    : const Color(0xFF7FA0F0),
+                                    : CarePalette.teal,
                                 width: 1.2,
                               ),
                             ),
@@ -163,9 +164,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                 border: InputBorder.none,
                                 hintText: 'nadeen@email.com',
                                 hintStyle: TextStyle(
-                                    fontSize: 12, color: Color(0xFF8A8A99)),
+                                    fontSize: 12, color: CarePalette.muted),
                                 prefixIcon: Icon(Icons.mail_outline,
-                                    size: 16, color: Color(0xFF55556A)),
+                                    size: 16, color: CarePalette.muted),
                                 contentPadding:
                                     EdgeInsets.symmetric(vertical: 13),
                               ),
@@ -182,14 +183,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           const SizedBox(height: 12),
                           InkWell(
                             onTap: sendResetLink,
-                            borderRadius: BorderRadius.circular(30),
+                            borderRadius: BorderRadius.circular(14),
                             child: Container(
                               height: 48,
                               padding:
                                   const EdgeInsets.only(left: 22, right: 8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF07070F),
-                                borderRadius: BorderRadius.circular(30),
+                                color: CarePalette.navy,
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(
                                 children: [
@@ -213,7 +214,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                     child: const Icon(
                                       Icons.arrow_forward,
                                       size: 15,
-                                      color: Color(0xFF0B0B14),
+                                      color: CarePalette.navy,
                                     ),
                                   ),
                                 ],
@@ -229,13 +230,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   onTap: () => Navigator.pop(context),
                   child: const Text.rich(
                     TextSpan(
-                      style: TextStyle(fontSize: 10, color: Color(0xFF8A8A99)),
+                      style: TextStyle(fontSize: 10, color: CarePalette.muted),
                       children: [
                         TextSpan(text: 'Remember it? '),
                         TextSpan(
                           text: 'Back to sign in',
                           style: TextStyle(
-                            color: Color(0xFF2F5BD3),
+                            color: CarePalette.navy,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

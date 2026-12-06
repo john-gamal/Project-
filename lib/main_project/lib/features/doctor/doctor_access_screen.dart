@@ -1,3 +1,4 @@
+import '../../core/care_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/app_routes.dart';
@@ -30,14 +31,14 @@ class _DoctorAccessView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const navy = Color(0xFF1B2554);
+    const navy = CarePalette.navy;
     return BlocListener<DoctorAccessCubit, DoctorAccessState>(
       listenWhen: (a, b) => !a.canEnterDemoWorkspace && b.canEnterDemoWorkspace,
       listener: (context, state) {
         if (context.mounted) _enter(context);
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3EFFB),
+        backgroundColor: CarePalette.wash,
         appBar: AppBar(
           title: const Text('Doctor account setup'),
           backgroundColor: Colors.transparent,
@@ -77,7 +78,7 @@ class _DoctorAccessView extends StatelessWidget {
                               ready
                                   ? Icons.check_circle_outline
                                   : Icons.hourglass_top_rounded,
-                              color: const Color(0xFF876AC9),
+                              color: CarePalette.teal,
                               size: 58),
                           const SizedBox(height: 16),
                           Text(
@@ -119,8 +120,8 @@ class _DoctorAccessView extends StatelessWidget {
                                     60,
                             minHeight: 7,
                             borderRadius: BorderRadius.circular(6),
-                            backgroundColor: const Color(0xFFEAE4F8),
-                            color: const Color(0xFF8268C6),
+                            backgroundColor: CarePalette.mint,
+                            color: CarePalette.teal,
                           ),
                           const SizedBox(height: 20),
                           const Text(

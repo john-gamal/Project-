@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import 'package:flutter/material.dart';
 import 'doctor_registration_screen.dart';
 import 'welcome_screen.dart';
@@ -15,7 +16,7 @@ class VerificationStatusScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const grey = Color(0xFF8A8A99);
+    const grey = CarePalette.muted;
 
     return Scaffold(
       body: Container(
@@ -25,7 +26,7 @@ class VerificationStatusScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -75,7 +76,7 @@ class VerificationStatusScreen extends StatelessWidget {
                           style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w500,
-                            color: Color(0xFF0B0B14),
+                            color: CarePalette.navy,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -113,7 +114,7 @@ class VerificationStatusScreen extends StatelessWidget {
                                   rejectionReason,
                                   style: const TextStyle(
                                     fontSize: 11,
-                                    color: Color(0xFF33334A),
+                                    color: CarePalette.ink,
                                     height: 1.4,
                                   ),
                                 ),
@@ -241,7 +242,7 @@ class VerificationStatusScreen extends StatelessWidget {
                                     width: 30,
                                     height: 30,
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFFEFEFF5),
+                                      color: CarePalette.wash,
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(Icons.shield_outlined,
@@ -288,13 +289,13 @@ class VerificationStatusScreen extends StatelessWidget {
                           const DoctorRegistrationScreen(startStep: 1),
                     ),
                   ),
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
                     height: 46,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: rejected ? const Color(0xFF07070F) : Colors.white,
-                      borderRadius: BorderRadius.circular(30),
+                      color: rejected ? CarePalette.navy : Colors.white,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
                       'Edit documents',
@@ -302,7 +303,7 @@ class VerificationStatusScreen extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color:
-                            rejected ? Colors.white : const Color(0xFF0B0B14),
+                            rejected ? Colors.white : CarePalette.navy,
                       ),
                     ),
                   ),
@@ -310,13 +311,13 @@ class VerificationStatusScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 InkWell(
                   onTap: () {},
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
                     height: 46,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: const Text(
                       'Contact support',

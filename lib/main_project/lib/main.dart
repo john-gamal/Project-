@@ -1,10 +1,11 @@
+import 'core/care_palette.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'core/launch_cubit.dart';
 import 'features/doctor/doctor_access_screen.dart';
 import 'features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'core/ui.dart';
+import 'features/consultation_flow/theme.dart' show AppTheme;
 import 'core/app_routes.dart';
 import 'data/auth_service.dart';
 import 'data/auth_cubit.dart';
@@ -41,10 +42,8 @@ class MediCoreApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
       title: 'MediCore',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-          useMaterial3: true,
-          scaffoldBackgroundColor: const Color(0xFFF6F5FC),
-          colorScheme: ColorScheme.fromSeed(seedColor: blue)),
+      theme: AppTheme.light.copyWith(
+          scaffoldBackgroundColor: CarePalette.canvas),
       home: const LaunchGate(),
       onGenerateRoute: AppRoutes.generate);
 }

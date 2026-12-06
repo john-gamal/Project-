@@ -1,3 +1,4 @@
+import '../../../core/care_palette.dart';
 import 'package:flutter/material.dart';
 
 enum AppTab {
@@ -27,11 +28,11 @@ class AppBottomNav extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(34),
+            borderRadius: BorderRadius.circular(18),
             child: NavigationBar(
-              height: 69,
-              backgroundColor: const Color(0xFFF6F2FE),
-              indicatorColor: const Color(0xFFE8DCFA),
+              height: 64,
+              backgroundColor: Colors.white,
+              indicatorColor: CarePalette.mint,
               selectedIndex: AppTab.values.indexOf(current),
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
               onDestinationSelected: (index) => onTap(AppTab.values[index]),

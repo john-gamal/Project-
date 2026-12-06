@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import 'sign_in_screen.dart';
 import 'doctor_sign_in_screen.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +16,7 @@ class WelcomeScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -28,7 +29,7 @@ class WelcomeScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 const Row(
                   children: [
-                    Icon(Icons.favorite, size: 16, color: Color(0xFF0B0B14)),
+                    Icon(Icons.favorite, size: 16, color: CarePalette.navy),
                     SizedBox(width: 6),
                     Text(
                       'MediCore',
@@ -44,14 +45,14 @@ class WelcomeScreen extends StatelessWidget {
                     fontSize: 30,
                     fontWeight: FontWeight.w800,
                     height: 1.15,
-                    color: Color(0xFF0B0B14),
+                    color: CarePalette.navy,
                   ),
                 ),
                 const SizedBox(height: 12),
                 const Text(
                   'Your records, verified doctors and an allergy assistant —\nin one secure place.',
                   style: TextStyle(
-                      fontSize: 12, color: Color(0xFF8A8A99), height: 1.4),
+                      fontSize: 12, color: CarePalette.muted, height: 1.4),
                 ),
                 const SizedBox(height: 20),
                 ...[
@@ -64,7 +65,7 @@ class WelcomeScreen extends StatelessWidget {
                     child: Text(
                       '✓ $t',
                       style: const TextStyle(
-                          fontSize: 11, color: Color(0xFF33334A)),
+                          fontSize: 11, color: CarePalette.ink),
                     ),
                   ),
                 ),
@@ -101,13 +102,13 @@ class WelcomeScreen extends StatelessWidget {
                           width: 34,
                           height: 34,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDDE6FF),
+                            color: CarePalette.blueTint,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
                             Icons.sentiment_satisfied_alt,
                             size: 18,
-                            color: Color(0xFF2F5BD3),
+                            color: CarePalette.navy,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -124,13 +125,13 @@ class WelcomeScreen extends StatelessWidget {
                               Text(
                                 'Records, visits & AI assistant',
                                 style: TextStyle(
-                                    fontSize: 10, color: Color(0xFF8A8A99)),
+                                    fontSize: 10, color: CarePalette.muted),
                               ),
                             ],
                           ),
                         ),
                         const Icon(Icons.chevron_right,
-                            size: 16, color: Color(0xFF8A8A99)),
+                            size: 16, color: CarePalette.muted),
                       ],
                     ),
                   ),
@@ -163,11 +164,11 @@ class WelcomeScreen extends StatelessWidget {
                           width: 34,
                           height: 34,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE6DAFB),
+                            color: CarePalette.mint,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(Icons.add,
-                              size: 18, color: Color(0xFF7C3AED)),
+                              size: 18, color: CarePalette.teal),
                         ),
                         const SizedBox(width: 12),
                         const Expanded(
@@ -183,13 +184,13 @@ class WelcomeScreen extends StatelessWidget {
                               Text(
                                 'Patients, consultations & prescriptions',
                                 style: TextStyle(
-                                    fontSize: 10, color: Color(0xFF8A8A99)),
+                                    fontSize: 10, color: CarePalette.muted),
                               ),
                             ],
                           ),
                         ),
                         const Icon(Icons.chevron_right,
-                            size: 16, color: Color(0xFF8A8A99)),
+                            size: 16, color: CarePalette.muted),
                       ],
                     ),
                   ),
@@ -206,13 +207,13 @@ class WelcomeScreen extends StatelessWidget {
                     child: const Text.rich(
                       TextSpan(
                         style:
-                            TextStyle(fontSize: 12, color: Color(0xFF55556A)),
+                            TextStyle(fontSize: 12, color: CarePalette.muted),
                         children: [
                           TextSpan(text: 'Already have an account? '),
                           TextSpan(
                             text: 'Sign in',
                             style: TextStyle(
-                              color: Color(0xFF2F5BD3),
+                              color: CarePalette.navy,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

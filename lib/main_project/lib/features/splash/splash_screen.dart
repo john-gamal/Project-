@@ -1,3 +1,4 @@
+import '../../core/care_palette.dart';
 import 'package:flutter/material.dart';
 
 class SplashScreen extends StatelessWidget {
@@ -6,7 +7,7 @@ class SplashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF2EEFA),
+      backgroundColor: CarePalette.wash,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -15,9 +16,9 @@ class SplashScreen extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFF7F7FC),
-              Color(0xFFEEEAF9),
-              Color(0xFFE4DAF5),
+              CarePalette.canvas,
+              CarePalette.wash,
+              CarePalette.mint,
             ],
           ),
         ),
@@ -37,14 +38,14 @@ class SplashScreen extends StatelessWidget {
                     width: 154,
                     height: 154,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFE7E0F7),
+                      color: CarePalette.mint,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
                     child: const Icon(
                       Icons.health_and_safety_rounded,
                       size: 88,
-                      color: Color(0xFF7F69C9),
+                      color: CarePalette.teal,
                     ),
                   );
                 },
@@ -53,7 +54,7 @@ class SplashScreen extends StatelessWidget {
               const Text(
                 'MediCore',
                 style: TextStyle(
-                  color: Color(0xFF25223B),
+                  color: CarePalette.ink,
                   fontSize: 34,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.7,
@@ -64,7 +65,7 @@ class SplashScreen extends StatelessWidget {
                 'Your health, all in one place',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Color(0xFF787389),
+                  color: CarePalette.muted,
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
                 ),
@@ -74,7 +75,7 @@ class SplashScreen extends StatelessWidget {
                 width: 26,
                 height: 26,
                 child: CircularProgressIndicator(
-                  color: Color(0xFF7F69C9),
+                  color: CarePalette.teal,
                   strokeWidth: 2.6,
                 ),
               ),
@@ -82,7 +83,7 @@ class SplashScreen extends StatelessWidget {
               const Text(
                 'Keeping your health close',
                 style: TextStyle(
-                  color: Color(0xFF8D849D),
+                  color: CarePalette.muted,
                   fontSize: 12,
                 ),
               ),

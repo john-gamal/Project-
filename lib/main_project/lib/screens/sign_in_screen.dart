@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import '../core/screen_state_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
@@ -86,7 +87,7 @@ class _SignInScreenState extends State<SignInScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -133,7 +134,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 10, vertical: 4),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDDE8FF),
+                            color: CarePalette.blueTint,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Row(
@@ -143,7 +144,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 'Signing in as $roleName · ',
                                 style: const TextStyle(
                                   fontSize: 9,
-                                  color: Color(0xFF2F5BD3),
+                                  color: CarePalette.navy,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -153,7 +154,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   'Change',
                                   style: TextStyle(
                                     fontSize: 9,
-                                    color: Color(0xFF2F5BD3),
+                                    color: CarePalette.navy,
                                     fontWeight: FontWeight.w700,
                                     decoration: TextDecoration.underline,
                                   ),
@@ -168,74 +169,104 @@ class _SignInScreenState extends State<SignInScreen> {
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF0B0B14),
+                            color: CarePalette.navy,
                           ),
                         ),
                         const SizedBox(height: 6),
                         Text(
                           'Sign in to your ${roleName.toLowerCase()} account',
                           style: const TextStyle(
-                              fontSize: 11, color: Color(0xFF8A8A99)),
+                              fontSize: 11, color: CarePalette.muted),
                         ),
                         const SizedBox(height: 18),
                         const Text('Email',
                             style: TextStyle(
-                                fontSize: 10, color: Color(0xFF8A8A99))),
+                                fontSize: 10, color: CarePalette.muted)),
                         const SizedBox(height: 6),
-                        Container(
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                                color: const Color(0xFF7FA0F0), width: 1.2),
-                          ),
-                          child: TextField(
-                            controller: emailController,
-                            keyboardType: TextInputType.emailAddress,
-                            style: const TextStyle(fontSize: 12),
-                            decoration: const InputDecoration(
-                              border: InputBorder.none,
-                              hintText: 'nadeen@email.com',
-                              hintStyle: TextStyle(
-                                  fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: Icon(Icons.mail_outline,
-                                  size: 15, color: Color(0xFF8A8A99)),
-                              contentPadding:
-                                  EdgeInsets.symmetric(vertical: 11),
+                        TextField(
+                          controller: emailController,
+                          autofocus: false,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          cursorColor: CarePalette.teal,
+                          style: const TextStyle(fontSize: 12),
+                          decoration: InputDecoration(
+                            hintText: 'nadeen@email.com',
+                            filled: true,
+                            fillColor: Colors.white,
+                            hintStyle: const TextStyle(
+                              fontSize: 12,
+                              color: CarePalette.muted,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.mail_outline,
+                              size: 15,
+                              color: CarePalette.muted,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: CarePalette.line,
+                                width: 1,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: CarePalette.teal,
+                                width: 1.5,
+                              ),
                             ),
                           ),
                         ),
                         const SizedBox(height: 14),
                         const Text('Password',
                             style: TextStyle(
-                                fontSize: 10, color: Color(0xFF8A8A99))),
+                                fontSize: 10, color: CarePalette.muted)),
                         const SizedBox(height: 6),
-                        Container(
-                          height: 40,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: showError
-                                  ? const Color(0xFFD62839)
-                                  : Colors.transparent,
-                              width: 1.2,
+                        TextField(
+                          controller: passwordController,
+                          autofocus: false,
+                          obscureText: true,
+                          textInputAction: TextInputAction.done,
+                          cursorColor: CarePalette.teal,
+                          style: const TextStyle(fontSize: 12),
+                          decoration: InputDecoration(
+                            hintText: '••••••••',
+                            filled: true,
+                            fillColor: Colors.white,
+                            hintStyle: const TextStyle(
+                              fontSize: 12,
+                              color: CarePalette.muted,
                             ),
-                          ),
-                          child: TextField(
-                            controller: passwordController,
-                            obscureText: true,
-                            style: const TextStyle(fontSize: 12),
-                            decoration: const InputDecoration(
-                              border: InputBorder.none,
-                              hintText: '••••••••',
-                              hintStyle: TextStyle(
-                                  fontSize: 12, color: Color(0xFF8A8A99)),
-                              prefixIcon: Icon(Icons.lock_outline,
-                                  size: 15, color: Color(0xFF8A8A99)),
-                              contentPadding:
-                                  EdgeInsets.symmetric(vertical: 11),
+                            prefixIcon: const Icon(
+                              Icons.lock_outline,
+                              size: 15,
+                              color: CarePalette.muted,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: showError
+                                    ? const Color(0xFFD62839)
+                                    : CarePalette.line,
+                                width: 1,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: CarePalette.teal,
+                                width: 1.5,
+                              ),
                             ),
                           ),
                         ),
@@ -259,20 +290,20 @@ class _SignInScreenState extends State<SignInScreen> {
                             child: const Text(
                               'Forgot password?',
                               style: TextStyle(
-                                  fontSize: 10, color: Color(0xFF2F5BD3)),
+                                  fontSize: 10, color: CarePalette.navy),
                             ),
                           ),
                         ),
                         const SizedBox(height: 12),
                         InkWell(
                           onTap: signIn,
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(14),
                           child: Container(
                             height: 46,
                             padding: const EdgeInsets.only(left: 22, right: 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF07070F),
-                              borderRadius: BorderRadius.circular(30),
+                              color: CarePalette.navy,
+                              borderRadius: BorderRadius.circular(14),
                             ),
                             child: Row(
                               children: [
@@ -296,7 +327,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                   child: const Icon(
                                     Icons.arrow_forward,
                                     size: 15,
-                                    color: Color(0xFF0B0B14),
+                                    color: CarePalette.navy,
                                   ),
                                 ),
                               ],
@@ -309,7 +340,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             child: Text(
                               'or unlock with',
                               style: TextStyle(
-                                  fontSize: 10, color: Color(0xFF8A8A99)),
+                                  fontSize: 10, color: CarePalette.muted),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -339,8 +370,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                           ],
                                         ),
                                         child: Icon(icon,
-                                            size: 22,
-                                            color: const Color(0xFF0B0B14)),
+                                            size: 22, color: CarePalette.navy),
                                       ),
                                     ),
                                   ),
@@ -365,13 +395,13 @@ class _SignInScreenState extends State<SignInScreen> {
                     child: const Text.rich(
                       TextSpan(
                         style:
-                            TextStyle(fontSize: 10, color: Color(0xFF55556A)),
+                            TextStyle(fontSize: 10, color: CarePalette.muted),
                         children: [
                           TextSpan(text: "Don't have an account? "),
                           TextSpan(
                             text: 'Create one',
                             style: TextStyle(
-                              color: Color(0xFF2F5BD3),
+                              color: CarePalette.navy,
                               fontWeight: FontWeight.w700,
                             ),
                           ),

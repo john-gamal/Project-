@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../core/countdown_cubit.dart';
 import 'package:flutter/material.dart';
@@ -40,7 +41,7 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -105,7 +106,7 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.w500,
-                              color: Color(0xFF0B0B14),
+                              color: CarePalette.navy,
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -114,20 +115,20 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF8A8A99),
+                                color: CarePalette.muted,
                                 height: 1.4),
                           ),
                           const SizedBox(height: 14),
                           InkWell(
                             onTap: () {},
-                            borderRadius: BorderRadius.circular(30),
+                            borderRadius: BorderRadius.circular(14),
                             child: Container(
                               height: 48,
                               padding:
                                   const EdgeInsets.only(left: 22, right: 8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF07070F),
-                                borderRadius: BorderRadius.circular(30),
+                                color: CarePalette.navy,
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               child: Row(
                                 children: [
@@ -151,7 +152,7 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                                     child: const Icon(
                                       Icons.arrow_forward,
                                       size: 15,
-                                      color: Color(0xFF0B0B14),
+                                      color: CarePalette.navy,
                                     ),
                                   ),
                                 ],
@@ -161,13 +162,13 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                           const SizedBox(height: 10),
                           InkWell(
                             onTap: counting ? null : resend,
-                            borderRadius: BorderRadius.circular(30),
+                            borderRadius: BorderRadius.circular(14),
                             child: Container(
                               height: 48,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: Colors.white,
-                                borderRadius: BorderRadius.circular(30),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                               child: Text(
                                 counting ? 'Resend in $time' : 'Resend link',
@@ -175,8 +176,8 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                                   fontWeight: FontWeight.w600,
                                   fontSize: 12,
                                   color: counting
-                                      ? const Color(0xFF8A8A99)
-                                      : const Color(0xFF0B0B14),
+                                      ? CarePalette.muted
+                                      : CarePalette.navy,
                                 ),
                               ),
                             ),
@@ -186,7 +187,7 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                             "Can't find it? Check your Spam folder.",
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                                fontSize: 10, color: Color(0xFF8A8A99)),
+                                fontSize: 10, color: CarePalette.muted),
                           ),
                           const SizedBox(height: 6),
                           Center(
@@ -196,7 +197,7 @@ class _CheckEmailScreenState extends State<CheckEmailScreen> {
                                 'Change email',
                                 style: TextStyle(
                                   fontSize: 10,
-                                  color: Color(0xFF2F5BD3),
+                                  color: CarePalette.navy,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),

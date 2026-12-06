@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/care_palette.dart';
 
 class WhiteCard extends StatelessWidget {
   final Widget child;
@@ -16,7 +17,8 @@ class WhiteCard extends StatelessWidget {
       width: double.infinity,
       padding: padding,
       decoration:
-          BoxDecoration(color: color, borderRadius: BorderRadius.circular(22)),
+          BoxDecoration(color: color, borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: CarePalette.line)),
       child: child,
     );
   }

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/app_colors.dart';
+import '../../../core/care_palette.dart';
 
 class PrimaryButton extends StatelessWidget {
   final String label;
@@ -11,7 +11,7 @@ class PrimaryButton extends StatelessWidget {
     super.key,
     required this.label,
     this.icon,
-    this.color = AppColors.ink,
+    this.color = CarePalette.navy,
     this.textColor = Colors.white,
     this.onPressed,
   });
@@ -20,7 +20,7 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 52,
+      height: 50,
       child: ElevatedButton(
         onPressed: onPressed ?? () {},
         style: ElevatedButton.styleFrom(
@@ -28,7 +28,7 @@ class PrimaryButton extends StatelessWidget {
           foregroundColor: textColor,
           elevation: 0,
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

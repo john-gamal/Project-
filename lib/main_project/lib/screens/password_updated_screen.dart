@@ -1,3 +1,4 @@
+import '../core/care_palette.dart';
 import 'package:flutter/material.dart';
 import 'sign_in_screen.dart';
 
@@ -14,7 +15,7 @@ class PasswordUpdatedScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFEEF0F7), Color(0xFFE6DDF8), Color(0xFFDCCFF7)],
+            colors: [CarePalette.wash, CarePalette.mint, CarePalette.mint],
             stops: [0.0, 0.55, 1.0],
           ),
         ),
@@ -44,7 +45,7 @@ class PasswordUpdatedScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF0B0B14),
+                            color: CarePalette.navy,
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -52,7 +53,7 @@ class PasswordUpdatedScreen extends StatelessWidget {
                           'You can now sign in with your new password.',
                           textAlign: TextAlign.center,
                           style:
-                              TextStyle(fontSize: 11, color: Color(0xFF8A8A99)),
+                              TextStyle(fontSize: 11, color: CarePalette.muted),
                         ),
                       ],
                     ),
@@ -64,13 +65,13 @@ class PasswordUpdatedScreen extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => const SignInScreen()),
                     (route) => false,
                   ),
-                  borderRadius: BorderRadius.circular(30),
+                  borderRadius: BorderRadius.circular(14),
                   child: Container(
                     height: 48,
                     padding: const EdgeInsets.only(left: 22, right: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF07070F),
-                      borderRadius: BorderRadius.circular(30),
+                      color: CarePalette.navy,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
                       children: [
@@ -92,7 +93,7 @@ class PasswordUpdatedScreen extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(Icons.arrow_forward,
-                              size: 15, color: Color(0xFF0B0B14)),
+                              size: 15, color: CarePalette.navy),
                         ),
                       ],
                     ),

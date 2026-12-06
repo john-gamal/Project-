@@ -1,3 +1,4 @@
+import '../../core/care_palette.dart';
 import '../../core/screen_state_cubit.dart';
 import '../consultation_flow/bloc/consultation_cubit.dart';
 import 'package:flutter/material.dart';
@@ -29,9 +30,9 @@ class PatientHomeScreen extends StatelessWidget {
         GridView.count(
             crossAxisCount: 2,
             shrinkWrap: true,
-            mainAxisSpacing: 9,
-            crossAxisSpacing: 9,
-            childAspectRatio: 2.05,
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.85,
             physics: const NeverScrollableScrollPhysics(),
             children: [
               _shortcut(context, 'Book a visit', Icons.calendar_month,
@@ -49,7 +50,7 @@ class PatientHomeScreen extends StatelessWidget {
         const SectionTitle('Your health at a glance'),
         Row(children: [
           Expanded(child: _metric('Heart rate', '72', 'bpm', Icons.favorite)),
-          const SizedBox(width: 9),
+          const SizedBox(width: 12),
           Expanded(
               child: _metric(
                   'Blood pressure', '120/80', 'mmHg', Icons.monitor_heart))
@@ -82,20 +83,24 @@ class PatientHomeScreen extends StatelessWidget {
           child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                  color: Colors.white, borderRadius: BorderRadius.circular(16)),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: CarePalette.line)),
               child: Row(children: [
                 Icon(icon, color: blue, size: 22),
-                const SizedBox(width: 9),
+                const SizedBox(width: 12),
                 Expanded(
                     child: Text(name,
                         style: const TextStyle(
-                            fontSize: 12, fontWeight: FontWeight.w700)))
+                            fontSize: 13, fontWeight: FontWeight.w700)))
               ])));
   Widget _metric(String title, String value, String unit, IconData icon) =>
       Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-              color: Colors.white, borderRadius: BorderRadius.circular(17)),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: CarePalette.line)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Icon(icon, color: blue),
@@ -134,7 +139,7 @@ class RecordHubScreen extends StatelessWidget {
             title: 'Medications',
             subtitle: 'Current medications',
             icon: Icons.medication_outlined,
-            color: const Color(0xFFEDE9FF),
+            color: CarePalette.mint,
             onTap: () => go(context, '/patient/medications')),
         TileCard(
             title: 'Labs & measurements',
@@ -480,14 +485,14 @@ class LabsScreen extends StatelessWidget {
                 const SectionTitle('Latest measurements'),
                 Row(children: [
                   _mini('Glucose', '96', 'mg/dL'),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 12),
                   _mini('Blood pressure', '120/80', 'mmHg')
                 ]),
                 const SizedBox(height: 9),
                 Row(children: [
                   _mini('Weight',
                       MedicalStore.instance.weight.toStringAsFixed(1), 'kg'),
-                  const SizedBox(width: 9),
+                  const SizedBox(width: 12),
                   _mini('Heart rate', '72', 'bpm')
                 ]),
                 const SectionTitle('Lab reports'),
@@ -510,7 +515,9 @@ class LabsScreen extends StatelessWidget {
       child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-              color: Colors.white, borderRadius: BorderRadius.circular(16)),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: CarePalette.line)),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: const TextStyle(color: muted, fontSize: 11)),
@@ -552,18 +559,39 @@ class _VisitsScreenState extends State<VisitsScreen> {
             .where((v) => v.isPast == past)
             .toList();
         return Column(children: [
-          Row(children: [
-            Expanded(
+          Row(
+            children: [
+              Expanded(
                 child: ChoiceChip(
-                    label: const Text('Upcoming'),
-                    selected: !past,
-                    onSelected: (_) => _ui.set('past', false))),
-            Expanded(
+                  label: const Text('Upcoming'),
+                  labelStyle: TextStyle(
+                    color: !past ? Colors.white : CarePalette.navy,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  selectedColor: CarePalette.navy,
+                  backgroundColor: CarePalette.blueTint,
+                  showCheckmark: false,
+                  selected: !past,
+                  onSelected: (_) => _ui.set('past', false),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
                 child: ChoiceChip(
-                    label: const Text('Past'),
-                    selected: past,
-                    onSelected: (_) => _ui.set('past', true)))
-          ]),
+                  label: const Text('Past'),
+                  labelStyle: TextStyle(
+                    color: past ? Colors.white : CarePalette.navy,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  selectedColor: CarePalette.navy,
+                  backgroundColor: CarePalette.blueTint,
+                  showCheckmark: false,
+                  selected: past,
+                  onSelected: (_) => _ui.set('past', true),
+                ),
+              ),
+            ],
+          ),
           SectionTitle(past ? 'Past visits' : 'Upcoming visits'),
           for (final v in items)
             TileCard(
@@ -571,13 +599,11 @@ class _VisitsScreenState extends State<VisitsScreen> {
                 subtitle: '${v.specialty} · ${v.date}',
                 icon: Icons.person_outline,
                 onTap: () {
-                  context
-                      .read<ConsultationCubit>()
-                      .openAppointment(v.doctor, {
-                        'doctor': v.doctor,
-                        'specialty': v.specialty,
-                        'date': v.date,
-                      });
+                  context.read<ConsultationCubit>().openAppointment(v.doctor, {
+                    'doctor': v.doctor,
+                    'specialty': v.specialty,
+                    'date': v.date,
+                  });
                   go(context, '/consultation/visit-details');
                 },
                 trailing: IconButton(
@@ -645,7 +671,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 15),
                 CircleAvatar(
                     radius: 34,
-                    backgroundColor: const Color(0xFFD9DFFB),
+                    backgroundColor: CarePalette.blueTint,
                     child: Text(MedicalStore.instance.initials,
                         style: const TextStyle(
                             fontWeight: FontWeight.w700, fontSize: 20))),
@@ -755,7 +781,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       child: Column(children: [
         CircleAvatar(
             radius: 32,
-            backgroundColor: const Color(0xFFDCE1FC),
+            backgroundColor: CarePalette.blueTint,
             child: Text(MedicalStore.instance.initials)),
         const SizedBox(height: 24),
         InputField('Full name', controller: name),
@@ -792,7 +818,7 @@ class LogoutScreen extends StatelessWidget {
         const SizedBox(height: 65),
         CircleAvatar(
             radius: 40,
-            backgroundColor: const Color(0xFFDCE1FC),
+            backgroundColor: CarePalette.blueTint,
             child: Text(MedicalStore.instance.initials)),
         const SizedBox(height: 15),
         Text(MedicalStore.instance.patientName,

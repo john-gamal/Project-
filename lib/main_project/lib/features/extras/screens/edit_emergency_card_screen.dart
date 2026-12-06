@@ -1,3 +1,4 @@
+import '../../../core/care_palette.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/screen_state_cubit.dart';
 import 'package:flutter/material.dart';
@@ -90,7 +91,7 @@ class _EditEmergencyCardScreenState extends State<EditEmergencyCardScreen> {
           ),
           const SizedBox(height: 16),
           WhiteCard(
-            color: const Color(0xFFF1ECFC),
+            color: CarePalette.wash,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

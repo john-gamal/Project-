@@ -1,3 +1,4 @@
+import '../../../../core/care_palette.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../data/auth_cubit.dart';
 import '../../../../data/auth_service.dart';
@@ -46,7 +47,7 @@ class DoctorHomeScreen extends StatelessWidget {
               const Card(
                 child: ListTile(
                   leading:
-                      Icon(Icons.pending_actions, color: Color(0xFF8D65C9)),
+                      Icon(Icons.pending_actions, color: CarePalette.teal),
                   title: Text('Credential review pending'),
                   subtitle: Text(
                       'This is a demo workspace. Uploading a certificate does not verify a doctor or activate real patient bookings.'),
@@ -98,7 +99,7 @@ class DoctorHomeScreen extends StatelessWidget {
           child: Padding(
             padding: AppDecor.bottomPadding,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(34),
+              borderRadius: BorderRadius.circular(18),
               child: NavigationBar(
                 onDestinationSelected: (i) {
                   if (i == 1)
