@@ -19,12 +19,20 @@ import 'screens/quick_unlock_screen.dart';
 import 'core/patient_bottom_navigation.dart';
 import 'features/consultation_flow/bloc/call_media_cubit.dart';
 import 'firebase_options.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
+
+import 'package:flutter/foundation.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // FIREBASE: start Firebase before the app runs
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  await FirebaseAppCheck.instance.activate(
+    providerWeb: kIsWeb ? WebDebugProvider() : null,
+    providerAndroid: kReleaseMode
+        ? const AndroidPlayIntegrityProvider()
+        : const AndroidDebugProvider(),
   );
   runApp(MultiBlocProvider(providers: [
     BlocProvider<AuthCubit>(create: (_) => AuthCubit(AuthService.instance)),
@@ -42,8 +50,8 @@ class MediCoreApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
       title: 'MediCore',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light.copyWith(
-          scaffoldBackgroundColor: CarePalette.canvas),
+      theme:
+          AppTheme.light.copyWith(scaffoldBackgroundColor: CarePalette.canvas),
       home: const LaunchGate(),
       onGenerateRoute: AppRoutes.generate);
 }
