@@ -1,9 +1,10 @@
 import 'dart:convert';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../data/medical_store.dart';
 import '../core/assistant_responder.dart';
-import '../core/assistant_api.dart';
+import '../core/assistant_llm.dart';
 
 class AssistantChatState {
   const AssistantChatState({this.messages = const [], this.pending = 0});
@@ -66,9 +67,10 @@ class AssistantChatCubit extends Cubit<AssistantChatState> {
       answer = local;
     } else {
       try {
-        answer = await AssistantApi.ask(text,
+        answer = await AssistantLlm.ask(text,
             allergies: allergies, conditions: conditions);
-      } catch (_) {
+      } catch (e) {
+        debugPrint('ASSISTANT ERROR: $e');
         answer = ChatMessage.assistant(
           'Could not reach the assistant. Check your connection and try again.',
           kind: ReplyKind.error,
