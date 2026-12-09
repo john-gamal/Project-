@@ -432,18 +432,45 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
       ],
       child: BlocBuilder<MedicalStore, MedicalState>(
           builder: (c, _) => Column(children: [
-                Row(children: [
-                  Expanded(
+                Row(
+                  children: [
+                    Expanded(
                       child: ChoiceChip(
-                          label: const Text('Current'),
-                          selected: current,
-                          onSelected: (_) => _ui.set('current', true))),
-                  Expanded(
+                        label: const Text('Current'),
+                        selected: current,
+                        selectedColor: CarePalette.navy,
+                        backgroundColor: Colors.white,
+                        showCheckmark: false,
+                        labelStyle: TextStyle(
+                          color: current ? Colors.white : CarePalette.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        side: BorderSide(
+                          color: current ? CarePalette.navy : CarePalette.line,
+                        ),
+                        onSelected: (_) => _ui.set('current', true),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
                       child: ChoiceChip(
-                          label: const Text('Prescriptions'),
-                          selected: !current,
-                          onSelected: (_) => _ui.set('current', false)))
-                ]),
+                        label: const Text('Prescriptions'),
+                        selected: !current,
+                        selectedColor: CarePalette.navy,
+                        backgroundColor: Colors.white,
+                        showCheckmark: false,
+                        labelStyle: TextStyle(
+                          color: !current ? Colors.white : CarePalette.ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        side: BorderSide(
+                          color: !current ? CarePalette.navy : CarePalette.line,
+                        ),
+                        onSelected: (_) => _ui.set('current', false),
+                      ),
+                    ),
+                  ],
+                ),
                 const SectionTitle('Latest medications'),
                 if (current)
                   for (final medicine in MedicalStore.instance.medications)
@@ -470,6 +497,7 @@ class _MedicationsScreenState extends State<MedicationsScreen> {
                     onTap: () => go(context, '/documents/pdf')),
                 ActionPill('Add medication',
                     onTap: _addMedicine, icon: Icons.add),
+                const SizedBox(height: 10),
                 ActionPill('View all documents',
                     onTap: () => go(context, '/documents'), secondary: true)
               ])));

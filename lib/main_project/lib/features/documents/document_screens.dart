@@ -69,8 +69,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                       borderRadius: BorderRadius.circular(15)))),
           const SizedBox(height: 11),
           SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(children: [
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
                 for (final f in [
                   'All',
                   'Lab report',
@@ -79,12 +80,28 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   'Document'
                 ])
                   Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: ChoiceChip(
-                          label: Text(f),
-                          selected: filter == f,
-                          onSelected: (_) => _ui.set('filter', f)))
-              ])),
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(f),
+                      selected: filter == f,
+                      selectedColor: CarePalette.navy,
+                      backgroundColor: Colors.white,
+                      showCheckmark: false,
+                      labelStyle: TextStyle(
+                        color: filter == f ? Colors.white : CarePalette.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      side: BorderSide(
+                        color:
+                            filter == f ? CarePalette.navy : CarePalette.line,
+                        width: 1,
+                      ),
+                      onSelected: (_) => _ui.set('filter', f),
+                    ),
+                  ),
+              ],
+            ),
+          ),
           const SectionTitle('Recent documents'),
           for (final d in files)
             TileCard(

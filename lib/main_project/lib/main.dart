@@ -24,6 +24,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart';
 
 Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
@@ -34,6 +35,7 @@ Future<void> main() async {
         ? const AndroidPlayIntegrityProvider()
         : const AndroidDebugProvider(),
   );
+
   runApp(MultiBlocProvider(providers: [
     BlocProvider<AuthCubit>(create: (_) => AuthCubit(AuthService.instance)),
     BlocProvider<MedicalStore>.value(value: MedicalStore.instance),
