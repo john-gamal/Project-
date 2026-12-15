@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as path;
 import 'package:pdfx/pdfx.dart';
 import '../../core/ui.dart';
+import '../../core/cv_widgets.dart';
 import '../../data/medical_store.dart';
 import '../../data/auth_service.dart';
 import '../../data/doctor_consent_service.dart';
@@ -17,6 +18,58 @@ String _viewRoute(MedicalDocument d) {
   return ['.jpg', '.jpeg', '.png', '.webp'].contains(ext)
       ? '/documents/image'
       : '/documents/pdf';
+}
+
+({Color bg, Color fg, IconData icon}) _docStyle(String category) {
+  switch (category) {
+    case 'Imaging':
+      return (
+        bg: CarePalette.cvBlueChip,
+        fg: CarePalette.cvBlueIcon,
+        icon: Icons.image_outlined
+      );
+    case 'Lab report':
+      return (
+        bg: const Color(0xFFFFF1D6),
+        fg: const Color(0xFFB77700),
+        icon: Icons.description_outlined
+      );
+    case 'Prescription':
+      return (
+        bg: CarePalette.cvBgBottom,
+        fg: CarePalette.cvTealDeep,
+        icon: Icons.description_outlined
+      );
+    default:
+      return (
+        bg: const Color(0xFFFDE3E5),
+        fg: const Color(0xFFB52E3A),
+        icon: Icons.description_outlined
+      );
+  }
+}
+
+class _DarkRoundButton extends StatelessWidget {
+  const _DarkRoundButton(
+      {required this.icon, required this.onTap, required this.tooltip});
+  final IconData icon;
+  final VoidCallback onTap;
+  final String tooltip;
+  @override
+  Widget build(BuildContext context) => Tooltip(
+        message: tooltip,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Container(
+            width: 56,
+            height: 56,
+            decoration: const BoxDecoration(
+                color: Color(0x26FFFFFF), shape: BoxShape.circle),
+            child: Icon(icon, size: 24, color: Colors.white),
+          ),
+        ),
+      );
 }
 
 class DocumentsScreen extends StatefulWidget {
@@ -42,14 +95,12 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         builder: (context, _) => _buildPage(context),
       );
 
-  Widget _buildPage(BuildContext context) => AppShell(
+  Widget _buildPage(BuildContext context) => CvScaffold(
       title: 'Documents',
-      actions: [
-        IconButton(
-            icon: const Icon(Icons.upload_file),
-            onPressed: () => go(context, '/documents/upload'))
-      ],
-      bottom: const PatientTabs(selected: 1),
+      action: CvCircleButton(
+          icon: Icons.upload_file,
+          tooltip: 'Upload document',
+          onTap: () => go(context, '/documents/upload')),
       child: BlocBuilder<MedicalStore, MedicalState>(builder: (c, _) {
         final files = MedicalStore.instance.documents
             .where((d) =>
@@ -57,17 +108,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 (filter == 'All' || d.category == filter))
             .toList();
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          TextField(
-              onChanged: (value) => _ui.set('query', value),
-              decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
-                  hintText: 'Search documents',
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                      borderSide: BorderSide.none,
-                      borderRadius: BorderRadius.circular(15)))),
-          const SizedBox(height: 11),
+          CvField('Search',
+              hint: 'Search documents',
+              onChanged: (value) => _ui.set('query', value)),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -81,36 +124,24 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 ])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(f),
-                      selected: filter == f,
-                      selectedColor: CarePalette.navy,
-                      backgroundColor: Colors.white,
-                      showCheckmark: false,
-                      labelStyle: TextStyle(
-                        color: filter == f ? Colors.white : CarePalette.ink,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      side: BorderSide(
-                        color:
-                            filter == f ? CarePalette.navy : CarePalette.line,
-                        width: 1,
-                      ),
-                      onSelected: (_) => _ui.set('filter', f),
-                    ),
+                    child: CvChip(f,
+                        selected: filter == f,
+                        onTap: () => _ui.set('filter', f)),
                   ),
               ],
             ),
           ),
-          const SectionTitle('Recent documents'),
+          const CvSectionLabel('Recent documents'),
           for (final d in files)
-            TileCard(
+            CvListTile(
                 title: d.title,
                 subtitle: '${d.category} · ${d.date}',
-                icon: d.category == 'Imaging'
-                    ? Icons.image_outlined
-                    : Icons.description_outlined,
+                icon: _docStyle(d.category).icon,
+                iconBg: _docStyle(d.category).bg,
+                iconColor: _docStyle(d.category).fg,
                 trailing: PopupMenuButton<String>(
+                    icon:
+                        const Icon(Icons.more_vert, color: CarePalette.cvMuted),
                     onSelected: (value) {
                       if (value == 'view') {
                         go(context, _viewRoute(d), arguments: d);
@@ -130,12 +161,14 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
           if (files.isEmpty)
             const Padding(
                 padding: EdgeInsets.all(30),
-                child: Center(child: Text('No matching documents'))),
-          const SizedBox(height: 18),
-          ActionPill('Upload document',
+                child: Center(
+                    child: Text('No matching documents',
+                        style: TextStyle(color: CarePalette.cvMuted)))),
+          const SizedBox(height: 8),
+          CvPillButton('Upload document',
               icon: Icons.add, onTap: () => go(context, '/documents/upload')),
-          const SizedBox(height: 10),
-          ActionPill('Shared access',
+          const SizedBox(height: 12),
+          CvPillButton('Shared access',
               secondary: true, onTap: () => go(context, '/documents/access'))
         ]);
       }));
@@ -193,9 +226,36 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
         builder: (context, _) => _buildPage(context),
       );
 
-  Widget _buildPage(BuildContext context) => AppShell(
+  Widget _buildPage(BuildContext context) => CvScaffold(
       title: 'Upload document',
-      child: Column(children: [
+      bottom: CvPillButton(picking ? 'Choosing…' : 'Save document',
+          onTap: () async {
+        if (selectedFile == null) {
+          message(context, 'Select a real PDF or image first');
+          return;
+        }
+        if (title.text.trim().isEmpty) {
+          message(context, 'Enter a document name');
+          return;
+        }
+        try {
+          final folder = await getApplicationDocumentsDirectory();
+          final ext = path.extension(selectedFile!.name).toLowerCase();
+          final dest = path.join(folder.path,
+              'medicore_${DateTime.now().microsecondsSinceEpoch}$ext');
+          final bytes = await selectedFile!.readAsBytes();
+          await File(dest).writeAsBytes(bytes, flush: true);
+          MedicalStore.instance
+              .addDocument(title.text.trim(), category: kind, path: dest);
+          if (context.mounted) {
+            message(context, 'Saved to local app storage');
+            Navigator.pop(context);
+          }
+        } catch (e) {
+          if (context.mounted) message(context, 'File save failed: $e');
+        }
+      }),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         GestureDetector(
             onTap: selectFile,
             child: Container(
@@ -203,67 +263,55 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
                 width: double.infinity,
                 decoration: BoxDecoration(
                     color: Colors.white,
-                    border: Border.all(color: CarePalette.mint),
-                    borderRadius: BorderRadius.circular(18)),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: const [
+                      BoxShadow(
+                          color: Color(0x1417877F),
+                          blurRadius: 14,
+                          offset: Offset(0, 2))
+                    ]),
                 child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.cloud_upload_outlined,
-                          color: blue, size: 45),
-                      const SizedBox(height: 10),
-                      Text(fileName ?? 'Tap to choose a medical file',
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 7),
+                      Container(
+                          width: 64,
+                          height: 64,
+                          decoration: const BoxDecoration(
+                              color: CarePalette.cvBlueChip,
+                              shape: BoxShape.circle),
+                          child: const Icon(Icons.cloud_upload_outlined,
+                              color: CarePalette.cvBlueIcon, size: 30)),
+                      const SizedBox(height: 12),
+                      Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Text(
+                              fileName ?? 'Tap to choose a medical file',
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: CarePalette.cvInk))),
+                      const SizedBox(height: 4),
                       const Text('PDF, JPG, PNG, WEBP',
-                          style: TextStyle(color: muted, fontSize: 12))
+                          style: TextStyle(
+                              color: CarePalette.cvMuted, fontSize: 13))
                     ]))),
-        const SizedBox(height: 19),
-        InputField('Document name',
+        const SizedBox(height: 16),
+        CvField('Document name',
             controller: title, hint: 'e.g. Blood test results'),
-        Align(
-            alignment: Alignment.centerLeft,
-            child: Text('File type',
-                style: Theme.of(context).textTheme.titleSmall)),
-        const SizedBox(height: 8),
-        Wrap(spacing: 7, children: [
+        const CvSectionLabel('File type'),
+        Wrap(spacing: 8, runSpacing: 8, children: [
           for (final f in ['Lab report', 'Prescription', 'Imaging', 'Document'])
-            ChoiceChip(
-                label: Text(f),
-                selected: kind == f,
-                onSelected: (_) => _ui.set('kind', f))
+            CvChip(f, selected: kind == f, onTap: () => _ui.set('kind', f))
         ]),
-        const SizedBox(height: 20),
-        ActionPill(picking ? 'Choosing…' : 'Save document', onTap: () async {
-          if (selectedFile == null) {
-            message(context, 'Select a real PDF or image first');
-            return;
-          }
-          if (title.text.trim().isEmpty) {
-            message(context, 'Enter a document name');
-            return;
-          }
-          try {
-            final folder = await getApplicationDocumentsDirectory();
-            final ext = path.extension(selectedFile!.name).toLowerCase();
-            final dest = path.join(folder.path,
-                'medicore_${DateTime.now().microsecondsSinceEpoch}$ext');
-            final bytes = await selectedFile!.readAsBytes();
-            await File(dest).writeAsBytes(bytes, flush: true);
-            MedicalStore.instance
-                .addDocument(title.text.trim(), category: kind, path: dest);
-            if (context.mounted) {
-              message(context, 'Saved to local app storage');
-              Navigator.pop(context);
-            }
-          } catch (e) {
-            if (context.mounted) message(context, 'File save failed: $e');
-          }
-        }),
-        const SizedBox(height: 12),
-        const Text(
-            'Files are copied to local app storage. No cloud upload or encryption is configured.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: muted, fontSize: 11))
+        const SizedBox(height: 16),
+        const Center(
+            child: Text(
+                'Files are copied to local app storage. No cloud upload or encryption is configured.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: CarePalette.cvMuted, fontSize: 12)))
       ]));
 }
 
@@ -291,22 +339,10 @@ class _UploadProgressScreenState extends State<UploadProgressScreen> {
         builder: (context, _) => _buildPage(context),
       );
 
-  Widget _buildPage(BuildContext context) => AppShell(
+  Widget _buildPage(BuildContext context) => CvScaffold(
       title: 'Upload progress',
-      child: Column(children: [
-        const SectionTitle('Uploading'),
-        TileCard(
-            title: widget.name,
-            subtitle: widget.kind,
-            icon: Icons.description_outlined,
-            trailing: StatusTag(uploaded ? 'Completed' : 'Ready')),
-        const SizedBox(height: 10),
-        LinearProgressIndicator(
-            value: uploaded ? 1 : 0.35,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(10)),
-        const SizedBox(height: 22),
-        ActionPill(uploaded ? 'View documents' : 'Finish upload', onTap: () {
+      bottom: Column(mainAxisSize: MainAxisSize.min, children: [
+        CvPillButton(uploaded ? 'View documents' : 'Finish upload', onTap: () {
           if (uploaded) {
             Navigator.of(context).pushNamedAndRemoveUntil(
                 '/documents', (route) => route.isFirst);
@@ -317,13 +353,32 @@ class _UploadProgressScreenState extends State<UploadProgressScreen> {
           message(context, 'Document added to the local demo list');
         }),
         if (!uploaded) ...[
-          const SizedBox(height: 10),
-          ActionPill('Cancel',
+          const SizedBox(height: 12),
+          CvPillButton('Cancel',
               secondary: true, onTap: () => Navigator.pop(context))
         ],
+      ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const CvSectionLabel('Uploading'),
+        CvListTile(
+            title: widget.name,
+            subtitle: widget.kind,
+            icon: Icons.description_outlined,
+            iconBg: CarePalette.cvBlueChip,
+            iconColor: CarePalette.cvBlueIcon,
+            trailing: CvTag(uploaded ? 'Completed' : 'Ready',
+                tone: uploaded ? CvTone.green : CvTone.blue)),
+        const SizedBox(height: 4),
+        ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+                value: uploaded ? 1 : 0.35,
+                minHeight: 8,
+                color: CarePalette.cvTeal,
+                backgroundColor: const Color(0xFFEEF1FA))),
         const SizedBox(height: 22),
         const Text('This is a UI demo, not a real network transfer.',
-            style: TextStyle(color: muted, fontSize: 12))
+            style: TextStyle(color: CarePalette.cvMuted, fontSize: 12))
       ]));
 }
 
@@ -333,32 +388,75 @@ class ImageViewerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
       backgroundColor: CarePalette.dark,
-      appBar: AppBar(
-          backgroundColor: CarePalette.dark,
-          foregroundColor: Colors.white,
-          title: Text(document?.title ?? 'Image')),
-      body: SafeArea(
-          child: Column(children: [
-        Expanded(
-            child: Center(
+      body: Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF17405F), Color(0xFF071626)])),
+          child: SafeArea(
+              child: Column(children: [
+            Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                child: Row(children: [
+                  InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => Navigator.maybePop(context),
+                      child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: const BoxDecoration(
+                              color: Color(0x26FFFFFF), shape: BoxShape.circle),
+                          child: const Icon(Icons.chevron_left_rounded,
+                              size: 22, color: Colors.white))),
+                  Expanded(
+                      child: Text(document?.title ?? 'Image',
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white))),
+                  const SizedBox(width: 44),
+                ])),
+            Expanded(
+                child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                    child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: Container(
+                            width: double.infinity,
+                            color: const Color(0x14FFFFFF),
+                            child: Center(
+                                child: document?.path != null &&
+                                        File(document!.path!).existsSync()
+                                    ? InteractiveViewer(
+                                        child: Image.file(File(document!.path!),
+                                            fit: BoxFit.contain))
+                                    : const Text(
+                                        'No real image attached to this record',
+                                        style: TextStyle(
+                                            color: Colors.white70))))))),
+            Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 16),
                 child:
-                    document?.path != null && File(document!.path!).existsSync()
-                        ? InteractiveViewer(
-                            child: Image.file(File(document!.path!),
-                                fit: BoxFit.contain))
-                        : const Text('No real image attached to this record',
-                            style: TextStyle(color: Colors.white70)))),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          IconButton(
-              icon: const Icon(Icons.share, color: Colors.white),
-              onPressed: () =>
-                  go(context, '/documents/share', arguments: document)),
-          IconButton(
-              icon: const Icon(Icons.text_snippet, color: Colors.white),
-              onPressed: () =>
-                  go(context, '/documents/ocr', arguments: document))
-        ])
-      ])));
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  _DarkRoundButton(
+                      icon: Icons.share,
+                      tooltip: 'Share',
+                      onTap: () =>
+                          go(context, '/documents/share', arguments: document)),
+                  const SizedBox(width: 16),
+                  _DarkRoundButton(
+                      icon: Icons.text_snippet,
+                      tooltip: 'Extract text',
+                      onTap: () =>
+                          go(context, '/documents/ocr', arguments: document))
+                ]))
+          ]))));
 }
 
 class PdfViewerScreen extends StatefulWidget {
@@ -385,41 +483,64 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => AppShell(
+  Widget build(BuildContext context) => CvScaffold(
       title: widget.document?.title ?? 'PDF viewer',
-      child: Column(children: [
-        SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.62,
-            child: controller == null
-                ? const Center(
-                    child: Text('No real PDF is attached to this record'))
-                : PdfViewPinch(controller: controller!)),
-        const SizedBox(height: 12),
-        ActionPill('Share',
-            onTap: () =>
-                go(context, '/documents/share', arguments: widget.document))
-      ]));
+      scroll: false,
+      bottom: CvPillButton('Share',
+          onTap: () =>
+              go(context, '/documents/share', arguments: widget.document)),
+      child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+          child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Container(
+                  width: double.infinity,
+                  color: Colors.white,
+                  child: controller == null
+                      ? const Center(
+                          child: Padding(
+                              padding: EdgeInsets.all(24),
+                              child: Text(
+                                  'No real PDF is attached to this record',
+                                  textAlign: TextAlign.center,
+                                  style:
+                                      TextStyle(color: CarePalette.cvMuted))))
+                      : PdfViewPinch(controller: controller!)))));
 }
 
 class OcrScreen extends StatelessWidget {
   const OcrScreen({super.key, this.document});
   final MedicalDocument? document;
   @override
-  Widget build(BuildContext context) => AppShell(
+  Widget build(BuildContext context) => CvScaffold(
       title: 'Extracted text',
-      child: Column(children: [
-        const SizedBox(height: 40),
-        const Icon(Icons.text_snippet_outlined, size: 60, color: blue),
-        const SizedBox(height: 16),
-        const Text('OCR is not connected',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 19)),
-        const SizedBox(height: 10),
-        const Text(
-            'The original PDF or image can be viewed locally. Text extraction requires a separate OCR integration; no sample lab values will be presented as real results.',
-            textAlign: TextAlign.center),
-        const SizedBox(height: 22),
-        ActionPill('Back to documents', onTap: () => go(context, '/documents'))
-      ]));
+      scroll: false,
+      bottom: CvPillButton('Back to documents',
+          onTap: () => go(context, '/documents')),
+      child: Center(
+          child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                    width: 94,
+                    height: 94,
+                    decoration: const BoxDecoration(
+                        color: CarePalette.cvBlueChip, shape: BoxShape.circle),
+                    child: const Icon(Icons.text_snippet_outlined,
+                        size: 42, color: CarePalette.cvBlueIcon)),
+                const SizedBox(height: 22),
+                const Text('OCR is not connected',
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w500,
+                        color: CarePalette.cvInk)),
+                const SizedBox(height: 12),
+                const Text(
+                    'The original PDF or image can be viewed locally. Text extraction requires a separate OCR integration; no sample lab values will be presented as real results.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                        fontSize: 14, height: 1.5, color: CarePalette.cvMuted)),
+              ]))));
 }
 
 // class ShareDoctorScreen extends StatefulWidget {
@@ -597,7 +718,7 @@ class _ShareDoctorScreenState extends State<ShareDoctorScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AppShell(
+    return CvScaffold(
       title: 'Share with doctor',
       child: FutureBuilder<List<Map<String, dynamic>>>(
         future: _doctorsFuture,
@@ -623,35 +744,39 @@ class _ShareDoctorScreenState extends State<ShareDoctorScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const TileCard(
+              const CvListTile(
                 title: 'Medical record access',
                 subtitle: 'You control who can view your medical information',
                 icon: Icons.lock_outline,
+                iconBg: CarePalette.cvBlueChip,
+                iconColor: CarePalette.cvBlueIcon,
               ),
-              const SectionTitle('Select doctor'),
+              const CvSectionLabel('Select doctor'),
               for (final d in doctors)
-                RadioListTile<String>(
-                  value: d['uid'].toString(),
-                  groupValue: _selectedDoctorUid,
-                  title: Text(d['name']?.toString() ?? 'Doctor'),
-                  subtitle: Text(
-                    d['specialty']?.toString() ?? 'General doctor',
-                  ),
-                  onChanged: (value) {
+                CvListTile(
+                  title: d['name']?.toString() ?? 'Doctor',
+                  subtitle: d['specialty']?.toString() ?? 'General doctor',
+                  icon: Icons.person_outline,
+                  iconBg: CarePalette.cvBlueChip,
+                  iconColor: CarePalette.cvBlueIcon,
+                  trailing: _selectedDoctorUid == d['uid'].toString()
+                      ? const CvTag('Selected')
+                      : null,
+                  onTap: () {
                     setState(() {
-                      _selectedDoctorUid = value;
+                      _selectedDoctorUid = d['uid'].toString();
                       _selectedDoctorName = d['name']?.toString();
                     });
                   },
                 ),
-              const SectionTitle('Access duration'),
-              const TileCard(
+              const CvSectionLabel('Access duration'),
+              const CvListTile(
                 title: '7 days',
                 subtitle: 'Temporary access to your medical record',
                 icon: Icons.schedule,
               ),
-              const SizedBox(height: 20),
-              ActionPill(
+              const SizedBox(height: 8),
+              CvPillButton(
                 'Approve and share',
                 icon: Icons.lock_outline,
                 onTap: () {
@@ -678,34 +803,51 @@ class _ShareDoctorScreenState extends State<ShareDoctorScreen> {
 class RestrictedAccessScreen extends StatelessWidget {
   const RestrictedAccessScreen({super.key});
   @override
-  Widget build(BuildContext context) => AppShell(
+  Widget build(BuildContext context) => CvScaffold(
       title: 'Document',
-      child: Column(children: [
-        const SizedBox(height: 85),
-        const CircleAvatar(
-            radius: 44,
-            backgroundColor: Color(0xFFFFE0E3),
-            child: Icon(Icons.lock_outline, size: 43, color: Colors.redAccent)),
-        const SizedBox(height: 18),
-        const Text('Access restricted',
-            style: TextStyle(fontSize: 23, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 9),
-        const Text(
-            'This file is protected. Only approved doctors or the document owner can view it.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: muted)),
-        const SizedBox(height: 25),
-        const TileCard(
-            title: 'Unauthorised request',
-            subtitle: 'Access denied for this document',
-            icon: Icons.error_outline),
-        const SizedBox(height: 15),
-        ActionPill('Back to my documents',
+      scroll: false,
+      bottom: Column(mainAxisSize: MainAxisSize.min, children: [
+        CvPillButton('Back to my documents',
             onTap: () => go(context, '/documents')),
-        const SizedBox(height: 10),
-        ActionPill('Request access',
+        const SizedBox(height: 12),
+        CvPillButton('Request access',
             secondary: true,
             onTap: () => message(context,
                 'Request access requires backend and user authentication'))
-      ]));
+      ]),
+      child: Center(
+          child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Container(
+                    width: 94,
+                    height: 94,
+                    decoration: const BoxDecoration(
+                        color: Color(0xFFFDE3E5), shape: BoxShape.circle),
+                    child: const Icon(Icons.lock_outline,
+                        size: 42, color: Color(0xFFB52E3A))),
+                const SizedBox(height: 22),
+                const Text('Access restricted',
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w500,
+                        color: CarePalette.cvInk)),
+                const SizedBox(height: 10),
+                const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                        'This file is protected. Only approved doctors or the document owner can view it.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 14,
+                            height: 1.5,
+                            color: CarePalette.cvMuted))),
+                const SizedBox(height: 22),
+                const CvListTile(
+                    title: 'Unauthorised request',
+                    subtitle: 'Access denied for this document',
+                    icon: Icons.shield_outlined,
+                    iconBg: Color(0xFFFDE3E5),
+                    iconColor: Color(0xFFB52E3A)),
+              ]))));
 }

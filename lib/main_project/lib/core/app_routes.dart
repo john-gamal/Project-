@@ -44,6 +44,7 @@ import '../features/patient/medical_id_screen.dart';
 import '../features/doctor/doctor_access_screen.dart';
 import '../features/doctor/doctor_profile_screen.dart';
 import '../features/doctor/doctor_schedule_screen.dart';
+import 'doctor_bottom_navigation.dart';
 
 class AppRoutes {
   static const index = '/patient/home';
@@ -105,8 +106,8 @@ class AppRoutes {
       '/' => const WelcomeScreen(),
       '/patient/home' => const PatientHomeScreen(),
       '/patient/records' => const RecordHubScreen(),
-      '/patient/history' => const MedicalHistoryScreen(),
-      '/patient/allergies' => const AllergiesScreen(),
+      '/patient/history' => MedicalHistoryScreen(),
+      '/patient/allergies' => AllergiesScreen(),
       '/patient/allergies/add' => const AddAllergyScreen(),
       '/patient/medications' => const MedicationsScreen(),
       '/patient/labs' => const LabsScreen(),
@@ -145,17 +146,39 @@ class AppRoutes {
         name.startsWith('/consultation/') ||
         name.startsWith('/documents') ||
         name.startsWith('/extras/');
+
     final isCall =
         name == audioCall || name == videoCall || name == '/doctor/audio-call';
+    final isDoctorTabPage = name == doctorHome ||
+        name == doctorPatients ||
+        name == doctorSchedule ||
+        name == doctorAccount;
     return MaterialPageRoute(
-      builder: (_) => isPatientPage && !isCall
-          ? PatientNavigationFrame(route: name, child: widget)
-          : widget,
+      builder: (_) {
+        if (isPatientPage && !isCall) {
+          return PatientNavigationFrame(
+            route: name,
+            child: widget,
+          );
+        }
+
+        if (isDoctorTabPage) {
+          return DoctorNavigationFrame(
+            route: name,
+            child: widget,
+          );
+        }
+
+        return widget;
+      },
       settings: settings,
     );
   }
 
-  static Widget doctorDashboard() => _newScreen(doctorHome)!;
+  static Widget doctorDashboard() => DoctorNavigationFrame(
+        route: doctorHome,
+        child: _newScreen(doctorHome)!,
+      );
   static Widget? _newScreen(String? name) {
     final screen = switch (name) {
       chooseDoctor => BlocProvider(

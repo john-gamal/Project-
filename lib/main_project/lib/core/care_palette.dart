@@ -16,4 +16,16 @@ class CarePalette {
   static const disabled = Color(0xFFD6E1E7);
   static const dark = Color(0xFF10283D);
   static const avatar = Color(0xFFCDE5EF);
+
+  // ---- CareVault demo tokens (إضافة فقط، مفيش حاجة قديمة اتغيرت) ----
+  static const cvPrimary = Color(0xFF123F73);
+  static const cvTeal = Color(0xFF1FA39A);
+  static const cvTealDeep = Color(0xFF17877F);
+  static const cvInk = Color(0xFF14141A);
+  static const cvMuted = Color(0xFF6B7185);
+  static const cvBgTop = Color(0xFFF1FAF9);
+  static const cvBgMid = Color(0xFFE3F4F2);
+  static const cvBgBottom = Color(0xFFD3F0EC);
+  static const cvBlueChip = Color(0xFFDCE8FE);
+  static const cvBlueIcon = Color(0xFF2F6BD8);
 }

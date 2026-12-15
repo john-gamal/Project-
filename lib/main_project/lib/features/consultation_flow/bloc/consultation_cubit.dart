@@ -100,9 +100,17 @@ class ConsultationCubit extends Cubit<ConsultationState> {
         reason: reason);
     if (id == null) return false;
 
+// Remove the old local visit when rescheduling
     if (oldId != null && oldAt != null) {
       await AppointmentsRepo.cancel(oldId, doctorId, oldAt);
+
+      if (state.visit != null) {
+        MedicalStore.instance.removeVisit(state.visit!);
+      }
     }
+
+// Add the successfully booked visit to the patient's visits list
+    MedicalStore.instance.addVisit(visit);
     emit(ConsultationState(
         doctor: state.doctor,
         specialty: state.specialty,
