@@ -70,51 +70,63 @@ class PatientNavigationFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: CarePalette.canvas,
+        extendBody: true,
         body: child,
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
             child: Container(
+              height: 64,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
+                color: const Color(0xE6FFFFFF),
+                borderRadius: BorderRadius.circular(36),
+                boxShadow: const [
                   BoxShadow(
-                    color: CarePalette.navy.withOpacity(0.10),
-                    blurRadius: 18,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 4),
+                    color: Color(0x2E17877F),
+                    blurRadius: 24,
+                    offset: Offset(0, 6),
                   ),
                 ],
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: NavigationBar(
-                  height: 64,
-                  backgroundColor: Colors.white,
-                  surfaceTintColor: Colors.transparent,
-                  indicatorColor: CarePalette.mint,
-                  elevation: 0,
-                  labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-                  selectedIndex: selected,
-                  onDestinationSelected: (index) {
-                    if (index == selected &&
-                        route == destinations[index].path) {
-                      return;
-                    }
-
-                    Navigator.of(context).pushNamedAndRemoveUntil(
-                      destinations[index].path,
-                      (route) => false,
-                    );
-                  },
-                  destinations: [
-                    for (final tab in destinations)
-                      NavigationDestination(
-                        icon: Icon(tab.icon),
-                        selectedIcon: Icon(tab.active),
-                        label: tab.label,
+              child: Material(
+                type: MaterialType.transparency,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    for (var i = 0; i < destinations.length; i++)
+                      Tooltip(
+                        message: destinations[i].label,
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () {
+                            if (i == selected &&
+                                route == destinations[i].path) {
+                              return;
+                            }
+                            Navigator.of(context).pushNamedAndRemoveUntil(
+                              destinations[i].path,
+                              (route) => false,
+                            );
+                          },
+                          child: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: i == selected
+                                  ? CarePalette.cvBgBottom
+                                  : Colors.transparent,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              i == selected
+                                  ? destinations[i].active
+                                  : destinations[i].icon,
+                              size: 22,
+                              color: CarePalette.cvInk,
+                            ),
+                          ),
+                        ),
                       ),
                   ],
                 ),
