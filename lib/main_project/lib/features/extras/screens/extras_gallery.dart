@@ -17,7 +17,7 @@ class ExtrasGallery extends StatelessWidget {
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('MediCore · Extras')),
+      appBar: AppBar(title: const Text('CareVault · Extras')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

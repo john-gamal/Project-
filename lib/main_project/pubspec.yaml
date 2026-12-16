@@ -1,5 +1,5 @@
 name: project
-description: MediCore patient dashboard and medical documents UI demo
+description: CareVault patient dashboard and medical documents UI demo
 publish_to: none
 version: 1.0.0+1
 environment:

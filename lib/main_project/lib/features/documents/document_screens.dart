@@ -242,7 +242,7 @@ class _UploadDocumentScreenState extends State<UploadDocumentScreen> {
           final folder = await getApplicationDocumentsDirectory();
           final ext = path.extension(selectedFile!.name).toLowerCase();
           final dest = path.join(folder.path,
-              'medicore_${DateTime.now().microsecondsSinceEpoch}$ext');
+              'careVault_${DateTime.now().microsecondsSinceEpoch}$ext');
           final bytes = await selectedFile!.readAsBytes();
           await File(dest).writeAsBytes(bytes, flush: true);
           MedicalStore.instance

@@ -32,9 +32,11 @@ class WelcomeScreen extends StatelessWidget {
                     Icon(Icons.favorite, size: 16, color: CarePalette.navy),
                     SizedBox(width: 6),
                     Text(
-                      'MediCore',
-                      style:
-                          TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                      'CareVault',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 15,
+                          color: CarePalette.navy),
                     ),
                   ],
                 ),
@@ -64,8 +66,8 @@ class WelcomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 4),
                     child: Text(
                       '✓ $t',
-                      style: const TextStyle(
-                          fontSize: 11, color: CarePalette.ink),
+                      style:
+                          const TextStyle(fontSize: 11, color: CarePalette.ink),
                     ),
                   ),
                 ),

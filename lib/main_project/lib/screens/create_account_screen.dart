@@ -137,7 +137,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'Join MediCore',
+                          'Join CareVault',
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.w700,
@@ -338,9 +338,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                                 width: 18,
                                 height: 18,
                                 decoration: BoxDecoration(
-                                  color: agreed
-                                      ? CarePalette.navy
-                                      : Colors.white,
+                                  color:
+                                      agreed ? CarePalette.navy : Colors.white,
                                   shape: BoxShape.circle,
                                   border: Border.all(
                                     color: agreed
