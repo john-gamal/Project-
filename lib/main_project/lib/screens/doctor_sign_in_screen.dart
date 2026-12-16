@@ -17,6 +17,7 @@ class DoctorSignInScreen extends StatefulWidget {
 
 class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
   final emailController = TextEditingController();
+  bool obscurePassword = true;
   final passwordController = TextEditingController();
   final _ui = ScreenStateCubit({'error': null});
   String? get error => _ui.read<String?>('error');
@@ -235,7 +236,7 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                         TextField(
                           controller: passwordController,
                           autofocus: false,
-                          obscureText: true,
+                          obscureText: obscurePassword,
                           textInputAction: TextInputAction.done,
                           cursorColor: CarePalette.teal,
                           style: const TextStyle(fontSize: 12),
@@ -251,6 +252,19 @@ class _DoctorSignInScreenState extends State<DoctorSignInScreen> {
                               Icons.lock_outline,
                               size: 15,
                               color: CarePalette.muted,
+                            ),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                  obscurePassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  size: 15,
+                                  color: CarePalette.muted),
+                              onPressed: () {
+                                setState(() {
+                                  obscurePassword = !obscurePassword;
+                                });
+                              },
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,

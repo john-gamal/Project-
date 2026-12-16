@@ -1762,7 +1762,7 @@ class LogoutScreen extends StatelessWidget {
                     child: const Icon(Icons.logout,
                         size: 42, color: Color(0xFFB52E3A))),
                 const SizedBox(height: 22),
-                const Text('Log out of MediCore?',
+                const Text('Log out of CareVault?',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 24,

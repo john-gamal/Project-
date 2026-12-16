@@ -43,14 +43,14 @@ Future<void> main() async {
     BlocProvider<CallMediaCubit>.value(value: CallMediaCubit.instance),
     BlocProvider<EmergencyCardStore>.value(value: EmergencyCardStore.instance),
     BlocProvider<AssistantChatCubit>.value(value: AssistantChatCubit.instance),
-  ], child: const MediCoreApp()));
+  ], child: const CareVaultApp()));
 }
 
-class MediCoreApp extends StatelessWidget {
-  const MediCoreApp({super.key});
+class CareVaultApp extends StatelessWidget {
+  const CareVaultApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-      title: 'MediCore',
+      title: 'CareVault',
       debugShowCheckedModeBanner: false,
       theme:
           AppTheme.light.copyWith(scaffoldBackgroundColor: CarePalette.canvas),

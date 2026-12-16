@@ -1,4 +1,4 @@
-# MediCore – Flutter UI integration
+# CareVault – Flutter UI integration
 
 This ZIP contains the original 13 authentication/onboarding screens from the uploaded archive, 20 additional screens, centralized routes, and an in-memory demo store. Existing screens are under `lib/main_project/screens/` without renaming their classes.
 

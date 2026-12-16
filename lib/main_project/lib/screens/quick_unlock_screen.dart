@@ -146,8 +146,8 @@ class _QuickUnlockScreenState extends State<QuickUnlockScreen> {
                           const SizedBox(height: 10),
                           Text(
                             useFace
-                                ? 'Use your face or fingerprint to open MediCore. Your credentials stay encrypted on this device.'
-                                : 'Use your fingerprint to open MediCore. Your credentials stay encrypted on this device.',
+                                ? 'Use your face or fingerprint to open CareVault. Your credentials stay encrypted on this device.'
+                                : 'Use your fingerprint to open CareVault. Your credentials stay encrypted on this device.',
                             textAlign: TextAlign.center,
                             style: const TextStyle(
                                 fontSize: 11,

@@ -41,7 +41,8 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
   final phoneController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
-
+  bool obscurePassword = true;
+  bool obscurePasswordt = true;
   final licenseController = TextEditingController();
 
   @override
@@ -414,14 +415,15 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                               controller: phoneController,
                               keyboardType: TextInputType.phone,
                               style: const TextStyle(fontSize: 12),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 border: InputBorder.none,
                                 hintText: '+20 100 000 0000',
-                                hintStyle: TextStyle(fontSize: 12, color: grey),
-                                prefixIcon: Icon(Icons.phone_outlined,
+                                hintStyle:
+                                    const TextStyle(fontSize: 12, color: grey),
+                                prefixIcon: const Icon(Icons.phone_outlined,
                                     size: 16, color: CarePalette.muted),
                                 contentPadding:
-                                    EdgeInsets.symmetric(vertical: 13),
+                                    const EdgeInsets.symmetric(vertical: 13),
                               ),
                             ),
                           ),
@@ -437,16 +439,30 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                             ),
                             child: TextField(
                               controller: passwordController,
-                              obscureText: true,
+                              obscureText: obscurePassword,
                               style: const TextStyle(fontSize: 12),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 border: InputBorder.none,
                                 hintText: 'At least 8 characters',
-                                hintStyle: TextStyle(fontSize: 12, color: grey),
-                                prefixIcon: Icon(Icons.lock_outline,
+                                hintStyle:
+                                    const TextStyle(fontSize: 12, color: grey),
+                                prefixIcon: const Icon(Icons.lock_outline,
                                     size: 16, color: CarePalette.muted),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                      obscurePassword
+                                          ? Icons.visibility_off_outlined
+                                          : Icons.visibility_outlined,
+                                      size: 15,
+                                      color: CarePalette.muted),
+                                  onPressed: () {
+                                    setState(() {
+                                      obscurePassword = !obscurePassword;
+                                    });
+                                  },
+                                ),
                                 contentPadding:
-                                    EdgeInsets.symmetric(vertical: 13),
+                                    const EdgeInsets.symmetric(vertical: 13),
                               ),
                             ),
                           ),
@@ -462,16 +478,30 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                             ),
                             child: TextField(
                               controller: confirmController,
-                              obscureText: true,
+                              obscureText: obscurePasswordt,
                               style: const TextStyle(fontSize: 12),
-                              decoration: const InputDecoration(
+                              decoration: InputDecoration(
                                 border: InputBorder.none,
                                 hintText: 'Repeat password',
-                                hintStyle: TextStyle(fontSize: 12, color: grey),
-                                prefixIcon: Icon(Icons.lock_outline,
+                                hintStyle:
+                                    const TextStyle(fontSize: 12, color: grey),
+                                prefixIcon: const Icon(Icons.lock_outline,
                                     size: 16, color: CarePalette.muted),
+                                suffixIcon: IconButton(
+                                  icon: Icon(
+                                      obscurePasswordt
+                                          ? Icons.visibility_off_outlined
+                                          : Icons.visibility_outlined,
+                                      size: 15,
+                                      color: CarePalette.muted),
+                                  onPressed: () {
+                                    setState(() {
+                                      obscurePasswordt = !obscurePasswordt;
+                                    });
+                                  },
+                                ),
                                 contentPadding:
-                                    EdgeInsets.symmetric(vertical: 13),
+                                    const EdgeInsets.symmetric(vertical: 13),
                               ),
                             ),
                           ),
@@ -682,9 +712,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                     height: 48,
                     padding: const EdgeInsets.only(left: 22, right: 8),
                     decoration: BoxDecoration(
-                      color: step == 3
-                          ? CarePalette.navy
-                          : CarePalette.navy,
+                      color: step == 3 ? CarePalette.navy : CarePalette.navy,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(

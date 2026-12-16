@@ -23,7 +23,7 @@ class MedicalIdScreen extends StatelessWidget {
                       const Row(children: [
                         Icon(Icons.medical_services, color: blue),
                         SizedBox(width: 8),
-                        Text('MediCore · Medical ID',
+                        Text('CareVault · Medical ID',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold, fontSize: 16)),
                       ]),

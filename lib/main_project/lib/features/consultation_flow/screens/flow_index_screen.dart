@@ -38,7 +38,7 @@ class FlowIndexScreen extends StatelessWidget {
     return Container(
       decoration: AppDecor.background,
       child: Scaffold(
-        appBar: AppBar(title: const Text('MediCore · UI screens')),
+        appBar: AppBar(title: const Text('CareVault · UI screens')),
         body: ListView(
           padding: AppDecor.pagePadding,
           children: [

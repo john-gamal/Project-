@@ -210,7 +210,7 @@ class MedicalStore extends Cubit<MedicalState> {
     documents.remove(d);
     _changed();
     final file = d.path;
-    if (file != null && file.split('/').last.startsWith('medicore_')) {
+    if (file != null && file.split('/').last.startsWith('careVault_')) {
       _deleteManagedFile(file);
     }
   }

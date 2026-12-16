@@ -20,6 +20,7 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   late bool isPatient = widget.isPatient;
+  bool obscurePassword = true;
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -231,7 +232,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         TextField(
                           controller: passwordController,
                           autofocus: false,
-                          obscureText: true,
+                          obscureText: obscurePassword,
                           textInputAction: TextInputAction.done,
                           cursorColor: CarePalette.teal,
                           style: const TextStyle(fontSize: 12),
@@ -247,6 +248,19 @@ class _SignInScreenState extends State<SignInScreen> {
                               Icons.lock_outline,
                               size: 15,
                               color: CarePalette.muted,
+                            ),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                  obscurePassword
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  size: 15,
+                                  color: CarePalette.muted),
+                              onPressed: () {
+                                setState(() {
+                                  obscurePassword = !obscurePassword;
+                                });
+                              },
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,

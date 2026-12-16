@@ -287,7 +287,7 @@ class AuthService {
         return false;
       }
       final success = await _localAuth.authenticate(
-        localizedReason: 'Unlock your MediCore account',
+        localizedReason: 'Unlock your CareVault account',
         biometricOnly: !allowDeviceCredential,
         persistAcrossBackgrounding: true,
       );

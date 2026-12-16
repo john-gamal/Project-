@@ -32,7 +32,7 @@ class SplashScreen extends StatelessWidget {
                 width: 154,
                 height: 154,
                 fit: BoxFit.contain,
-                semanticLabel: 'MediCore',
+                semanticLabel: 'CareVault',
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
                     width: 154,
@@ -52,7 +52,7 @@ class SplashScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               const Text(
-                'MediCore',
+                'CareVault',
                 style: TextStyle(
                   color: CarePalette.ink,
                   fontSize: 34,
